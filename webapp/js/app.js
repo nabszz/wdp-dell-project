@@ -1,0 +1,621 @@
+/* SafeBuddy — web app draft.
+ * Design rules taken from how MINDS supports persons with ID:
+ *  - visual aids + simple language (every action has a picture and a short sentence)
+ *  - read-aloud on every important line (speaker button) in EN / 中文 / BM / தமிழ்
+ *  - offer choices, never rush (confirm before any call; only the SOS button uses a timer)
+ *  - consistent layout, big targets (min 48px), adjustable text size
+ */
+(() => {
+  "use strict";
+
+  // ---------- State ----------
+  const KEY = "safebuddy:v1";
+  const defaults = { onboarded: false, lang: "en", name: "", size: 1, autoRead: false, contacts: [] };
+  let S = { ...defaults, ...load() };
+  let route = S.onboarded ? "home" : "onboarding";
+  let obStep = 0;
+  let chatLog = [];
+  let locLink = null;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+
+  // ---------- Helpers ----------
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function t(key, vars = {}) {
+    let s = (STRINGS[S.lang] && STRINGS[S.lang][key]) ?? STRINGS.en[key] ?? key;
+    for (const k in vars) s = s.replace(`{${k}}`, vars[k]);
+    return s;
+  }
+  const plain = (html) => html.replace(/<[^>]+>/g, "");
+  const digits = (n) => String(n).replace(/\D/g, "");
+  // Singapore numbers are 8 digits; compare the last 8 so "+65 9123 4567" == "91234567".
+  const sameNumber = (a, b) => { const x = digits(a).slice(-8), y = digits(b).slice(-8); return x.length >= 3 && x === y; };
+  const initials = (n) => n.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
+  const COLORS = ["#00A5E3", "#EF5B5D", "#1F9D6B", "#7A5AF8", "#E29A00", "#0083B5"];
+  const colorFor = (n) => COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  const avatar = (name, extra = "") => `<span class="avatar ${extra}" style="background:${colorFor(name || "?")}" aria-hidden="true">${esc(initials(name || "?"))}</span>`;
+
+  const ICON = {
+    home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    users: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+    me: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',
+    speaker: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+    power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>',
+    back: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+    radio: '<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2"/><path d="M4.9 19.1a10 10 0 0 1 0-14.2"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
+    arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+    sync: '<path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
+  };
+  const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+  const sayBtn = (text) => `<button class="say" data-say="${esc(plain(text))}" aria-label="${esc(t("listen"))}">${icon("speaker")}</button>`;
+
+  // ---------- Read aloud ----------
+  let voices = [];
+  const warnedVoice = new Set();
+  const loadVoices = () => { voices = "speechSynthesis" in window ? speechSynthesis.getVoices() : []; };
+  if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+
+  function speak(text, btn) {
+    if (!("speechSynthesis" in window)) return toast(t("voiceMissing"));
+    speechSynthesis.cancel();
+    document.querySelectorAll(".say.speaking").forEach((b) => b.classList.remove("speaking"));
+    const code = LANGS[S.lang].voice;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = code;
+    u.rate = 0.85; // slower, clearer speech
+    const prefix = code.split("-")[0];
+    const v = voices.find((v) => v.lang.replace("_", "-") === code) || voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+    if (v) u.voice = v;
+    else if (voices.length && !warnedVoice.has(code)) { warnedVoice.add(code); toast(t("voiceMissing")); }
+    if (btn) { btn.classList.add("speaking"); u.onend = u.onerror = () => btn.classList.remove("speaking"); }
+    speechSynthesis.speak(u);
+  }
+
+  // ---------- Toast / sheets ----------
+  let toastTimer;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+  function openSheet(html, onMount) {
+    const root = $("#modal-root");
+    root.innerHTML = `<div class="backdrop" data-close><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+    root.querySelector(".backdrop").addEventListener("click", (e) => { if (e.target.hasAttribute("data-close")) closeSheet(); });
+    onMount && onMount(root.querySelector(".sheet"));
+  }
+  const closeSheet = () => ($("#modal-root").innerHTML = "");
+
+  function confirmCall(label, number) {
+    const q = t("confirmCall", { name: label });
+    openSheet(`
+      <div class="title-row"><h2>${esc(q)}</h2>${sayBtn(q + " " + number)}</div>
+      <div class="big-num">📞 ${esc(number)}</div>
+      <div class="stack">
+        <a class="btn coral" href="tel:${digits(number)}" style="text-decoration:none">${icon("phone")} ${esc(t("yesCall"))}</a>
+        <button class="btn ghost" data-close>${esc(t("no"))}</button>
+      </div>`);
+    if (S.autoRead) speak(q);
+  }
+
+  // ---------- Router ----------
+  function go(r) {
+    route = r;
+    render();
+  }
+
+  function render() {
+    document.documentElement.lang = S.lang;
+    document.documentElement.dataset.size = S.size;
+    const screen = $("#screen");
+    const views = { onboarding: viewOnboarding, home: viewHome, people: viewPeople, chat: viewChat, call: viewCall, me: viewMe, alert: viewAlert };
+    const auto = (views[route] || viewHome)(screen);
+    screen.classList.toggle("full", ["onboarding", "alert", "chat"].includes(route));
+    renderTabs();
+    if (route !== "chat") screen.scrollTop = 0;
+    if (S.autoRead && auto) speak(auto);
+  }
+
+  function renderTabs() {
+    const bar = $("#tabbar");
+    const hidden = route === "onboarding" || route === "alert";
+    bar.classList.toggle("hidden", hidden);
+    if (hidden) return;
+    const tabs = [["home", "home"], ["people", "users"], ["chat", "chat"], ["call", "phone"], ["me", "me"]];
+    bar.innerHTML = tabs.map(([r, ic]) =>
+      `<button class="tab" data-go="${r}" ${route === r ? 'aria-current="page"' : ""}>${icon(ic)}<span>${esc(t("nav_" + r))}</span></button>`).join("");
+  }
+
+  // ---------- Home (reference screen 1) ----------
+  const TOPICS = [
+    ["hurt", "🤕"], ["fire", "🔥"], ["police", "👮"], ["lost", "🧭"], ["scared", "😟"], ["stranger", "📵"],
+  ];
+
+  function viewHome(el) {
+    const hello = t("hi", { name: S.name || t("friend") });
+    el.innerHTML = `
+      <div class="row home-head">
+        ${avatar(S.name || "🙂")}
+        <span class="hello">${esc(hello)}</span>
+        <span class="spacer"></span>
+        <button class="icon-btn coral" data-go="alert" aria-label="${esc(t("sendLocation"))}">${icon("pin")}</button>
+      </div>
+      <section class="hero">
+        <h1 class="urgent">${esc(t("urgent"))}</h1>
+        <div class="need head">${t("needHelp")}</div>
+        <p class="hint">${esc(t("holdHint"))} ${sayBtn(t("needHelpSay") + " " + t("holdHint"))}</p>
+      </section>
+      <div class="sos-wrap">
+        <button class="sos" id="sos" aria-label="${esc(t("holdHint"))}">
+          <span class="core"><span class="knob">${icon("power")}</span></span>
+        </button>
+      </div>
+      <div class="hold-status" id="holdStatus"></div>
+      <div class="section-h"><h2>${esc(t("quickHelp"))}</h2>${sayBtn(t("quickHelp"))}</div>
+      <div class="qc-grid">
+        ${TOPICS.map(([k, e]) => `
+          <button class="qc c-${k}" data-topic="${k}">
+            <span class="go">${icon("arrow")}</span>
+            <span class="emoji" aria-hidden="true">${e}</span>
+            <span class="t">${esc(t("qc_" + k + "_t"))}</span>
+            <span class="d">${esc(t("qc_" + k + "_d"))}</span>
+          </button>`).join("")}
+      </div>`;
+    setupHold($("#sos", el));
+    return `${t("needHelpSay")} ${t("holdHint")}`;
+  }
+
+  // Press-and-hold 3 s: prevents accidental alerts but stays a single gesture.
+  function setupHold(btn) {
+    const HOLD = 3000;
+    let start = 0, raf = 0, fired = false;
+    const status = $("#holdStatus");
+    const tick = () => {
+      const p = Math.min((performance.now() - start) / HOLD, 1);
+      btn.style.setProperty("--p", p);
+      if (p >= 1) { fired = true; stop(false); navigator.vibrate && navigator.vibrate([200, 100, 200]); go("alert"); return; }
+      raf = requestAnimationFrame(tick);
+    };
+    const begin = (e) => {
+      if (start) return;
+      e.preventDefault();
+      fired = false; start = performance.now();
+      btn.classList.add("holding");
+      status.textContent = t("holding");
+      navigator.vibrate && navigator.vibrate(40);
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = (early = true) => {
+      if (!start) return;
+      const held = performance.now() - start;
+      cancelAnimationFrame(raf); start = 0;
+      btn.classList.remove("holding");
+      btn.style.setProperty("--p", 0);
+      status.textContent = "";
+      if (early && !fired && held > 150) toast(t("holdCancel"));
+    };
+    btn.addEventListener("pointerdown", begin);
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => btn.addEventListener(ev, () => stop()));
+    btn.addEventListener("contextmenu", (e) => e.preventDefault());
+    btn.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) begin(e); });
+    btn.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") stop(); });
+  }
+
+  // ---------- Alert / radar (reference screen 2) ----------
+  const SPOTS = [[20, 22], [80, 20], [9, 60], [91, 62], [32, 90], [70, 90]];
+
+  function viewAlert(el) {
+    const people = S.contacts.slice(0, SPOTS.length);
+    el.innerHTML = `
+      <div class="alert">
+        <div class="top">
+          <button class="icon-btn back" data-go="home" aria-label="${esc(t("back"))}">${icon("back")}</button>
+          ${sayBtn(t("alertTitle") + ". " + t("alertSub"))}
+        </div>
+        <div class="me-ring">${avatar(S.name || "🙂")}</div>
+        <h1>${esc(t("alertTitle"))}</h1>
+        <p>${esc(people.length ? t("alertSub") : t("alertNoPeople"))}</p>
+        <div class="radar">
+          <span class="ring" style="width:100%;height:100%"></span>
+          <span class="ring" style="width:68%;height:68%"></span>
+          <span class="ring" style="width:40%;height:40%"></span>
+          <span class="pulse"></span>
+          <span class="center">${icon("radio")}</span>
+          ${people.map((c, i) => `
+            <button class="person" style="left:${SPOTS[i][0]}%;top:${SPOTS[i][1]}%" data-callperson="${i}">
+              ${avatar(c.name)}<span>${esc(c.name)}</span>
+            </button>`).join("")}
+        </div>
+        <div class="loc" id="loc">${icon("pin")} ${esc(t("locating"))}</div>
+        <div class="actions">
+          ${people.length ? `<button class="btn white" id="sendLoc">${icon("send")} ${esc(t("sendLocation"))}</button>` : ""}
+          <div class="split">
+            <button class="btn coral" data-line="999">${icon("phone")} ${esc(t("callPolice"))}</button>
+            <button class="btn coral" data-line="995">${icon("phone")} ${esc(t("callScdf"))}</button>
+          </div>
+          <button class="btn outline-white" id="imOk">${icon("check")} ${esc(t("imOk"))}</button>
+        </div>
+      </div>`;
+
+    findLocation();
+    const send = $("#sendLoc", el);
+    send && send.addEventListener("click", () => {
+      const nums = people.map((c) => digits(c.phone)).join(",");
+      const body = locLink ? t("smsBody", { link: locLink }) : t("smsBodyNoLoc");
+      el.querySelectorAll(".person").forEach((p) => p.classList.add("sent"));
+      location.href = `sms:${nums}?body=${encodeURIComponent(body)}`;
+    });
+    $("#imOk", el).addEventListener("click", () => { go("home"); toast(t("wellDone")); });
+    // Always read this screen aloud — the user may be panicking.
+    speak(`${t("alertTitle")}. ${people.length ? t("alertSub") : t("alertNoPeople")}`);
+    return null;
+  }
+
+  function findLocation() {
+    const set = (txt) => { const l = $("#loc"); if (l) l.innerHTML = `${icon("pin")} ${esc(txt)}`; };
+    if (!navigator.geolocation) return set(t("noLocation"));
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        const { latitude: la, longitude: lo } = p.coords;
+        locLink = `https://maps.google.com/?q=${la.toFixed(5)},${lo.toFixed(5)}`;
+        set(`${la.toFixed(4)}, ${lo.toFixed(4)}`);
+      },
+      () => set(t("noLocation")),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  // ---------- People: safe contacts + number check ----------
+  const RELS = ["family", "friend", "teacher", "carer", "minds"];
+
+  function viewPeople(el) {
+    const list = S.contacts.length
+      ? S.contacts.map((c, i) => `
+          <div class="card person-card">
+            ${avatar(c.name)}
+            <div class="who">
+              <div class="nm">${esc(c.name)}</div>
+              <div class="meta">${esc(c.phone)} · <span class="chip">${esc(t("rel_" + c.rel))}</span></div>
+            </div>
+            <button class="icon-btn call-mini" data-callperson="${i}" aria-label="${esc(t("callBtn"))} ${esc(c.name)}">${icon("phone")}</button>
+            <button class="icon-btn del-mini" data-del="${i}" aria-label="${esc(t("remove"))} ${esc(c.name)}">${icon("x")}</button>
+          </div>`).join("")
+      : `<div class="empty"><span class="emoji">👥</span>${esc(t("noPeople"))}</div>`;
+
+    el.innerHTML = `
+      <div class="title-row"><h1>${esc(t("people_title"))}</h1>${sayBtn(t("people_title") + ". " + t("people_sub"))}</div>
+      <p class="sub">${esc(t("people_sub"))}</p>
+      <div class="stack">${list}</div>
+      <div class="stack" style="margin-top:14px">
+        <button class="btn" id="addBtn">${icon("plus")} ${esc(t("addPerson"))}</button>
+        <button class="btn ghost" id="syncBtn">${icon("sync")} ${esc(t("syncPhone"))}</button>
+      </div>
+
+      <div class="card" style="margin-top:22px" id="checkCard">
+        <div class="title-row"><h2 style="font-size:1.2em;flex:1">🔎 ${esc(t("checkTitle"))}</h2>${sayBtn(t("checkTitle") + ". " + t("checkSub"))}</div>
+        <p class="sub" style="margin-bottom:12px">${esc(t("checkSub"))}</p>
+        <form id="checkForm" class="stack">
+          <label class="field"><span class="sr">${esc(t("phone"))}</span>
+            <input id="checkNum" type="tel" inputmode="tel" autocomplete="off" placeholder="9123 4567" />
+          </label>
+          <button class="btn" type="submit">${esc(t("checkBtn"))}</button>
+        </form>
+        <div id="checkResult" style="margin-top:12px"></div>
+      </div>`;
+
+    $("#addBtn", el).addEventListener("click", openAddPerson);
+    $("#syncBtn", el).addEventListener("click", syncContacts);
+    $("#checkForm", el).addEventListener("submit", (e) => { e.preventDefault(); checkNumber($("#checkNum").value); });
+    return `${t("people_title")}. ${t("people_sub")}`;
+  }
+
+  function checkNumber(num) {
+    const out = $("#checkResult");
+    if (!digits(num)) { out.innerHTML = ""; return; }
+    const hit = S.contacts.find((c) => sameNumber(c.phone, num));
+    const [cls, emoji, head, tip] = hit
+      ? ["ok", "✅", t("known", { name: hit.name }), t("knownTip")]
+      : ["bad", "⚠️", t("unknown"), t("unknownTip")];
+    out.innerHTML = `<div class="result ${cls}">
+      <div class="row"><span class="big" aria-hidden="true">${emoji}</span><b style="flex:1">${esc(head)}</b>${sayBtn(head + ". " + tip)}</div>
+      <p>${esc(tip)}</p></div>`;
+    speak(`${head}. ${tip}`);
+  }
+
+  function openAddPerson() {
+    openSheet(`
+      <div class="title-row"><h2 style="flex:1">${esc(t("addPerson"))}</h2>${sayBtn(t("addPerson"))}</div>
+      <form id="addForm" class="stack" style="margin-top:12px">
+        <label class="field">${esc(t("name"))}<input name="name" autocomplete="name" required /></label>
+        <label class="field">${esc(t("phone"))}<input name="phone" type="tel" inputmode="tel" required /></label>
+        <label class="field">${esc(t("relation"))}
+          <select name="rel">${RELS.map((r) => `<option value="${r}">${esc(t("rel_" + r))}</option>`).join("")}</select>
+        </label>
+        <button class="btn" type="submit">${icon("check")} ${esc(t("save"))}</button>
+        <button class="btn ghost" type="button" data-close>${esc(t("cancel"))}</button>
+      </form>`, (sheet) => {
+      const f = $("#addForm", sheet);
+      f.name.focus();
+      f.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = f.name.value.trim(), phone = f.phone.value.trim();
+        if (!name || !digits(phone)) return toast(t("needNamePhone"));
+        S.contacts.push({ name, phone, rel: f.rel.value });
+        save(); closeSheet(); render(); toast(t("wellDone"));
+      });
+    });
+  }
+
+  // Contact Picker API (Chrome on Android). In the APK build this becomes a native contacts plugin.
+  async function syncContacts() {
+    if (!("contacts" in navigator && "select" in navigator.contacts)) return toast(t("syncUnsupported"));
+    try {
+      const picked = await navigator.contacts.select(["name", "tel"], { multiple: true });
+      let n = 0;
+      for (const p of picked) {
+        const phone = (p.tel || [])[0];
+        const name = (p.name || [])[0] || phone;
+        if (phone && !S.contacts.some((c) => sameNumber(c.phone, phone))) { S.contacts.push({ name, phone, rel: "family" }); n++; }
+      }
+      save(); render(); toast(t("syncDone", { n }));
+    } catch { /* user cancelled */ }
+  }
+
+  // ---------- Helper chat ----------
+  // Draft: guided picture-flow + keyword matching. Swap `reply()` for an LLM call via a backend later,
+  // keeping the same easy-read rules in the system prompt.
+  const FLOWS = {
+    start: { say: "chat_hello", opts: TOPICS.map(([k, e]) => [`${e} ${"qc_" + k + "_t"}`, k]) },
+    hurt: { say: "bot_hurt", opts: [["opt_veryBad", "veryBad"], ["opt_littleBad", "littleBad"]] },
+    veryBad: { say: "bot_veryBad", opts: [["opt_call995", "call:995", 1]] },
+    littleBad: { say: "bot_littleBad", opts: [["opt_people", "go:people"], ["opt_again", "start"]] },
+    fire: { say: "bot_fire", opts: [["opt_call995", "call:995", 1]] },
+    police: { say: "bot_police", opts: [["opt_call999", "call:999", 1], ["opt_people", "go:people"]] },
+    lost: { say: "bot_lost", opts: [["opt_sendLoc", "go:alert"], ["opt_people", "go:people"]] },
+    scared: { say: "bot_scared", opts: [["opt_people", "go:people"], ["opt_sos", "call:1767"]] },
+    stranger: { say: "bot_stranger", opts: [["opt_check", "go:check"]] },
+    unknown: { say: "bot_unknown", opts: null },
+  };
+  const KEYWORDS = {
+    hurt: /hurt|pain|blood|bleed|injur|fall|fell|痛|伤|流血|sakit|cedera|darah|jatuh|காயம்|வலி|இரத்தம்/i,
+    fire: /fire|smoke|burn|火|烟|api|kebakaran|asap|தீ|புகை/i,
+    police: /police|danger|hit|attack|steal|警察|危险|打|偷|polis|bahaya|pukul|curi|காவல்|ஆபத்து|அடி/i,
+    lost: /lost|where am i|迷路|找不到|sesat|hilang|வழி|தொலை/i,
+    scared: /scared|afraid|sad|cry|fear|怕|难过|哭|takut|sedih|menangis|பயம்|சோகம்|அழு/i,
+    stranger: /stranger|scam|money|otp|unknown|陌生|诈骗|钱|asing|tipu|wang|அந்நியர்|மோசடி|பணம்/i,
+  };
+
+  function botSay(flowKey) {
+    const f = FLOWS[flowKey];
+    chatLog.push({ who: "bot", key: f.say, opts: f.opts || FLOWS.start.opts });
+  }
+  function startChatIfEmpty() { if (!chatLog.length) botSay("start"); }
+
+  function chatTopic(k) {
+    chatLog.forEach((m) => (m.opts = null));
+    if (TOPICS.some(([t]) => t === k)) chatLog.push({ who: "me", key: "qc_" + k + "_d" });
+    botSay(k);
+  }
+
+  function chatOption(val, labelKey) {
+    if (val.startsWith("call:")) { const n = val.slice(5); return confirmCall(n, n); }
+    if (val === "go:check") { go("people"); setTimeout(() => { $("#screen").scrollTo({ top: $("#checkCard").offsetTop - 12, behavior: "smooth" }); $("#checkNum").focus({ preventScroll: true }); }, 50); return; }
+    if (val.startsWith("go:")) return go(val.slice(3));
+    if (TOPICS.some(([k]) => k === val)) { chatTopic(val); return render(); }
+    chatLog.forEach((m) => (m.opts = null));
+    if (val !== "start" && labelKey) chatLog.push({ who: "me", key: labelKey });
+    botSay(val);
+    render();
+  }
+
+  function reply(text) {
+    const k = Object.keys(KEYWORDS).find((k) => KEYWORDS[k].test(text)) || "unknown";
+    chatLog.forEach((m) => (m.opts = null));
+    chatLog.push({ who: "me", text });
+    botSay(k);
+  }
+
+  function viewChat(el) {
+    startChatIfEmpty();
+    const last = chatLog[chatLog.length - 1];
+    const msgText = (m) => (m.text != null ? m.text : t(m.key));
+    const optLabel = (k) => k.replace(/qc_\w+_t/, (m) => t(m)).replace(/^opt_\w+$/, (m) => t(m));
+    el.innerHTML = `
+      <div class="chat">
+        <div class="chat-head row">
+          <span class="bot-face" aria-hidden="true">🤖</span>
+          <h1 style="font-size:1.35em;flex:1">${esc(t("chat_title"))}</h1>
+        </div>
+        <div class="msgs" id="msgs">
+          ${chatLog.map((m) => `<div class="msg ${m.who}">${m.who === "bot" ? sayBtn(msgText(m)) : ""}<span class="txt">${esc(msgText(m))}</span></div>`).join("")}
+        </div>
+        ${last && last.opts ? `<div class="opts">${last.opts.map(([k, v, danger]) =>
+          `<button class="opt ${danger ? "danger" : ""}" data-opt="${v}" data-label="${esc(k)}">${esc(optLabel(k))}</button>`).join("")}</div>` : ""}
+        <form class="chat-input" id="chatForm">
+          <input id="chatIn" placeholder="${esc(t("chat_placeholder"))}" aria-label="${esc(t("chat_placeholder"))}" autocomplete="off" />
+          <button class="icon-btn" style="background:var(--blue);color:#fff;width:52px;height:52px" aria-label="${esc(t("send"))}">${icon("send")}</button>
+        </form>
+      </div>`;
+    const msgs = $("#msgs", el);
+    msgs.scrollTop = msgs.scrollHeight;
+    $("#chatForm", el).addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = $("#chatIn").value.trim();
+      if (!v) return;
+      reply(v); render(); $("#chatIn").focus();
+    });
+    return last && last.who === "bot" ? t(last.key) : null;
+  }
+
+  // ---------- Call: Singapore help lines ----------
+  const LINES = [
+    ["999", "line_999", "👮", "#fde8e8", true],
+    ["995", "line_995", "🚑", "#fde8e8", true],
+    ["1777", "line_1777", "🏥", "#e3f5fc"],
+    ["1800 255 0000", "line_police", "🚓", "#e3f5fc"],
+    ["1799", "line_scam", "🛡️", "#fff4b1"],
+    ["1767", "line_sos", "💬", "#e2f6ee"],
+    ["6479 5655", "line_minds", "🏠", "#e3f5fc"],
+  ];
+
+  function viewCall(el) {
+    el.innerHTML = `
+      <div class="title-row"><h1>${esc(t("call_title"))}</h1>${sayBtn(t("call_title") + ". " + t("call_sub"))}</div>
+      <p class="sub">${esc(t("call_sub"))}</p>
+      <div class="stack">
+        ${LINES.map(([num, key, e, bg, urgent]) => `
+          <button class="line ${urgent ? "urgent" : ""}" data-line="${num}" data-label="${key}">
+            <span class="ico" style="background:${bg}" aria-hidden="true">${e}</span>
+            <span class="lbl"><b>${esc(num)}</b><span>${esc(t(key))}</span></span>
+            <span class="ph">${icon("phone")}</span>
+          </button>`).join("")}
+      </div>`;
+    return `${t("call_title")}. ${t("call_sub")}`;
+  }
+
+  // ---------- Me / settings ----------
+  function viewMe(el) {
+    el.innerHTML = `
+      <div class="title-row"><h1>${esc(t("me_title"))}</h1>${sayBtn(t("me_title"))}</div>
+      <div class="stack" style="margin-top:16px">
+        <div class="card">
+          <label class="field">${esc(t("yourName"))}<input id="nameIn" value="${esc(S.name)}" autocomplete="given-name" /></label>
+        </div>
+        <div class="card">
+          <div class="title-row"><h2 style="font-size:1.1em;flex:1">${icon("globe")} ${esc(t("language"))}</h2></div>
+          <div class="seg cols-2" style="margin-top:10px">
+            ${Object.entries(LANGS).map(([k, v]) => `<button data-lang="${k}" aria-pressed="${S.lang === k}">${esc(v.label)}</button>`).join("")}
+          </div>
+        </div>
+        <div class="card">
+          <div class="title-row"><h2 style="font-size:1.1em;flex:1">Aa ${esc(t("textSize"))}</h2></div>
+          <div class="seg cols-3" style="margin-top:10px">
+            ${[1, 2, 3].map((n) => `<button data-size="${n}" aria-pressed="${S.size === n}" style="font-size:${0.85 + n * 0.12}em">${esc(t("size_" + n))}</button>`).join("")}
+          </div>
+        </div>
+        <div class="card switch">
+          <span style="flex:1;font-weight:700;color:var(--ink-strong)">${icon("speaker")} ${esc(t("autoRead"))}</span>
+          <button class="toggle" role="switch" id="autoRead" aria-checked="${S.autoRead}" aria-label="${esc(t("autoRead"))}"></button>
+        </div>
+        <button class="btn ghost" id="tutorial">${esc(t("tutorial"))}</button>
+        <button class="btn ghost" id="demo" style="font-size:.85em;min-height:48px">Load demo people (pitch only)</button>
+      </div>
+      <p class="credit">Draft · colours &amp; fonts follow MINDS (minds.org.sg) · 中文 / Melayu / தமிழ் need native review</p>`;
+
+    $("#nameIn", el).addEventListener("input", (e) => { S.name = e.target.value; save(); });
+    $("#autoRead", el).addEventListener("click", () => { S.autoRead = !S.autoRead; save(); render(); });
+    $("#tutorial", el).addEventListener("click", () => { obStep = 1; go("onboarding"); });
+    $("#demo", el).addEventListener("click", () => {
+      S.contacts = [
+        { name: "Mum", phone: "8000 0001", rel: "family" },
+        { name: "Ms Tan", phone: "8000 0002", rel: "teacher" },
+        { name: "Uncle Raj", phone: "8000 0003", rel: "carer" },
+        { name: "Siti", phone: "8000 0004", rel: "friend" },
+        { name: "MINDS Hub", phone: "6479 5655", rel: "minds" },
+      ];
+      save(); toast(t("wellDone"));
+    });
+    return t("me_title");
+  }
+
+  // ---------- First-run guide ----------
+  const SLIDES = [
+    ["ob1_t", "ob1", "👋", ""],
+    ["ob2_t", "ob2", "🔴", "c"],
+    ["ob3_t", "ob3", "👨‍👩‍👧", ""],
+    ["ob4_t", "ob4", "🔊", "y"],
+  ];
+
+  function viewOnboarding(el) {
+    const total = SLIDES.length + 2; // language + slides + name
+    const dots = `<div class="dots">${Array.from({ length: total }, (_, i) => `<span class="${i === obStep ? "on" : ""}"></span>`).join("")}</div>`;
+
+    if (obStep === 0) {
+      el.innerHTML = `
+        <div class="ob">
+          <div class="art" style="flex:none;margin:16px 0"><div class="bubble" style="width:150px;height:150px;font-size:4em">🌏</div></div>
+          <div class="title-row" style="justify-content:center"><h1>${esc(t("ob_lang"))}</h1>${sayBtn(t("ob_lang"))}</div>
+          <div class="lang-list">
+            ${Object.entries(LANGS).map(([k, v]) => `
+              <button class="lang-btn" data-oblang="${k}" aria-pressed="${S.lang === k}">${esc(v.label)}
+                <span class="tick">${S.lang === k ? icon("check") : ""}</span></button>`).join("")}
+          </div>
+          <div class="spacer"></div>
+          ${dots}
+          <button class="btn" data-ob="next">${esc(t("next"))} ${icon("arrow")}</button>
+        </div>`;
+      return t("ob_lang");
+    }
+
+    if (obStep <= SLIDES.length) {
+      const [tk, bk, e, tone] = SLIDES[obStep - 1];
+      el.innerHTML = `
+        <div class="ob">
+          <button class="skip" data-ob="finish">${esc(t("skip"))}</button>
+          <div class="art"><div class="bubble ${tone}">${e}</div></div>
+          <div class="title-row" style="justify-content:center"><h1>${esc(t(tk))}</h1>${sayBtn(t(tk) + ". " + t(bk))}</div>
+          <p>${esc(t(bk))}</p>
+          ${dots}
+          <div class="nav">
+            <button class="btn ghost" data-ob="back">${esc(t("back"))}</button>
+            <button class="btn" data-ob="next">${esc(t("next"))} ${icon("arrow")}</button>
+          </div>
+        </div>`;
+      return `${t(tk)}. ${t(bk)}`;
+    }
+
+    el.innerHTML = `
+      <div class="ob">
+        <div class="art"><div class="bubble y">🙂</div></div>
+        <div class="title-row" style="justify-content:center"><h1>${esc(t("ob_name"))}</h1>${sayBtn(t("ob_name"))}</div>
+        <label class="field" style="margin-top:16px"><input id="obName" value="${esc(S.name)}" autocomplete="given-name" aria-label="${esc(t("name"))}" style="text-align:center;font-size:1.2em" /></label>
+        ${dots}
+        <div class="nav">
+          <button class="btn ghost" data-ob="back">${esc(t("back"))}</button>
+          <button class="btn coral" data-ob="finish">${esc(t("start"))} ${icon("check")}</button>
+        </div>
+      </div>`;
+    return t("ob_name");
+  }
+
+  // ---------- Global events ----------
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("button, [data-go]");
+    if (!el) return;
+    const d = el.dataset;
+    if (d.say != null) return speak(d.say, el);
+    if ("close" in d && el.closest(".sheet")) return closeSheet();
+    if (d.go) return go(d.go);
+    if (d.topic) { chatTopic(d.topic); return go("chat"); }
+    if (d.opt) return chatOption(d.opt, d.label);
+    if (d.line) return confirmCall(d.label ? t(d.label) : d.line, d.line);
+    if (d.callperson != null) { const c = S.contacts[+d.callperson]; return c && confirmCall(c.name, c.phone); }
+    if (d.del != null) { S.contacts.splice(+d.del, 1); save(); return render(); }
+    if (d.lang) { S.lang = d.lang; save(); return render(); }
+    if (d.size) { S.size = +d.size; save(); return render(); }
+    if (d.oblang) { S.lang = d.oblang; save(); render(); return speak(LANGS[S.lang].label + ". " + t("ob_lang")); }
+    if (d.ob) {
+      const nameIn = $("#obName");
+      if (nameIn) { S.name = nameIn.value.trim(); save(); }
+      if (d.ob === "next") obStep++;
+      if (d.ob === "back") obStep = Math.max(0, obStep - 1);
+      if (d.ob === "finish") { S.onboarded = true; save(); obStep = 0; return go("home"); }
+      return render();
+    }
+  });
+
+  render();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
