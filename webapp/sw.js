@@ -1,5 +1,5 @@
 // Offline cache so the app still opens without internet (important in an emergency).
-const CACHE = "safebuddy-v1";
+const CACHE = "safebuddy-v2";
 const ASSETS = ["./", "./index.html", "./css/styles.css", "./js/i18n.js", "./js/app.js", "./icons/icon.svg", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

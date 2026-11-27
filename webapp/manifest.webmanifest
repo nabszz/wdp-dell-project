@@ -1,7 +1,7 @@
 {
   "name": "SafeBuddy",
   "short_name": "SafeBuddy",
-  "description": "One-tap help, safe contacts and easy-read guidance for persons with intellectual disability.",
+  "description": "Stop scam calls: check who is calling, alert safe people, and learn scam signs in easy-read for persons with intellectual disability.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
