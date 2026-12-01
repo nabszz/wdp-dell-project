@@ -31,10 +31,21 @@
   }
   const plain = (html) => html.replace(/<[^>]+>/g, "");
   const digits = (n) => String(n).replace(/\D/g, "");
-  // Singapore numbers are 8 digits; compare the last 8 so "+65 9123 4567" == "91234567".
-  const sameNumber = (a, b) => { const x = digits(a).slice(-8), y = digits(b).slice(-8); return x.length >= 3 && x === y; };
+  // Keep a leading "+" when dialling: without it, +65 and overseas numbers reach the wrong place.
+  const dialable = (n) => { const s = String(n).replace(/[^\d+]/g, ""); return (s.startsWith("+") ? "+" : "") + digits(s); };
+  // Full international form, so a number only matches when the country matches too.
+  // "9123 4567", "65 9123 4567" and "+65 9123 4567" all become "+6591234567".
+  const normalize = (n) => {
+    const s = dialable(n);
+    if (s.startsWith("+")) return s;
+    if (s.startsWith("00")) return "+" + s.slice(2);
+    if (/^\d{8}$/.test(s)) return "+65" + s;
+    if (/^65\d{8}$/.test(s)) return "+" + s;
+    return s;
+  };
+  const sameNumber = (a, b) => digits(a) !== "" && normalize(a) === normalize(b);
   // In Singapore, telcos add a "+" to calls from overseas (IMDA rule). "+" but not "+65" = overseas.
-  const isOverseas = (n) => { const s = String(n).replace(/[\s-]/g, ""); return (s.startsWith("+") && !s.startsWith("+65")) || (s.startsWith("00") && !s.startsWith("0065")); };
+  const isOverseas = (n) => { const s = normalize(n); return s.startsWith("+") && !s.startsWith("+65"); };
   const initials = (n) => n.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
   const COLORS = ["#00A5E3", "#EF5B5D", "#1F9D6B", "#7A5AF8", "#E29A00", "#0083B5"];
   const colorFor = (n) => COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
@@ -109,7 +120,7 @@
       <div class="title-row"><h2>${esc(q)}</h2>${sayBtn(q + " " + number)}</div>
       <div class="big-num">📞 ${esc(number)}</div>
       <div class="stack">
-        <a class="btn coral" href="tel:${digits(number)}" style="text-decoration:none">${icon("phone")} ${esc(t("yesCall"))}</a>
+        <a class="btn coral" href="tel:${dialable(number)}" style="text-decoration:none">${icon("phone")} ${esc(t("yesCall"))}</a>
         <button class="btn ghost" data-close>${esc(t("no"))}</button>
       </div>`);
     if (S.autoRead) speak(q);
@@ -300,7 +311,7 @@
 
     const send = $("#sendHelp", el);
     send && send.addEventListener("click", () => {
-      const nums = people.map((c) => digits(c.phone)).join(",");
+      const nums = people.map((c) => dialable(c.phone)).join(",");
       el.querySelectorAll(".person").forEach((p) => p.classList.add("sent"));
       location.href = `sms:${nums}?body=${encodeURIComponent(t("smsBody"))}`;
     });
