@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% from '_macros.html' import token with context %}
+{% block title %}{{ t('sign_in') }}{% endblock %}
+{% block content %}
+<form method="post" class="stack">{{ token() }}
+  <label class="field">{{ t('username') }}<input name="username" autocomplete="username" required maxlength="30" /></label>
+  <label class="field">{{ t('password') }}<input name="password" type="password" autocomplete="current-password" required maxlength="128" /></label>
+  <button class="btn">{{ t('sign_in') }}</button>
+  <a class="btn ghost" href="{{ url_for('register_account') }}">{{ t('make_account') }}</a>
+</form>
+{% endblock %}

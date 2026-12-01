@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% from '_macros.html' import search, remove with context %}
+{% block title %}{{ t('supporters') }}{% endblock %}
+{% block content %}
+<p class="sub">{{ t('supporters_tip') }}</p>
+<div class="card"><b>👀 {{ t('they_see') }}</b><p>✅ {{ t('they_see_yes') }}</p><p>🚫 {{ t('they_see_no') }}</p>
+  <p>{{ t('sharing') }}: <b>{{ t('sharing_' ~ user.sharing) }}</b></p>
+  <a class="btn ghost" href="{{ url_for('profile') }}">✏️ {{ t('edit') }}</a></div>
+<a class="btn" href="{{ url_for('supporter_new') }}" style="margin:12px 0">＋ {{ t('add_supporter') }}</a>
+{{ search(t('search')) }}
+<div class="stack">
+{% for s in items %}
+<div class="card">
+  <b>{{ s.label }}</b> <span class="chip">{{ t('rel_' ~ s.relation) }}</span>
+  {% if s.paused %}<span class="chip">⏸️ {{ t('paused') }}</span>{% endif %}
+  <p>{% for c in CATEGORIES if s['can_' ~ c] %}✅ {{ t('cat_' ~ c) }} {% endfor %}</p>
+  {% if s.invite_code %}<p>⏳ {{ t('waiting') }}<br />{{ t('invite_code') }}: <b class="code">{{ s.invite_code }}</b></p>{% endif %}
+  <a class="btn ghost" href="{{ url_for('supporter_edit', item_id=s.id) }}">✏️ {{ t('edit') }}</a>
+  {{ remove(url_for('supporter_delete', item_id=s.id), t('delete'), t('sure'), t('yes_delete')) }}
+</div>
+{% else %}<p class="empty">{{ t('nothing') }}</p>{% endfor %}
+</div>
+{% endblock %}

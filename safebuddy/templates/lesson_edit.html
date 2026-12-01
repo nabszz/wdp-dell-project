@@ -1,0 +1,12 @@
+{% extends 'portal_base.html' %}{% from '_macros.html' import token, radios with context %}
+{% block title %}{{ 'Edit lesson' if item else 'New lesson' }}{% endblock %}
+{% block content %}
+{% macro val(key) %}{{ request.form.get(key, '') if request.method == 'POST' else (item[key] if item else '') }}{% endmacro %}
+<form method="post" class="stack">{{ token() }}
+  <label class="field">Title<input name="title" value="{{ val('title') }}" required maxlength="60" /></label>
+  <label class="field">What happens<textarea name="scenario" required maxlength="300" rows="4">{{ val('scenario') }}</textarea></label>
+  <fieldset><legend>Answer</legend>{{ radios('answer', [('scam', '🚫 Scam'), ('safe', '✅ Safe')], val('answer') ~ '' or 'scam') }}</fieldset>
+  <label class="field">Why<input name="why" value="{{ val('why') }}" required maxlength="200" /></label>
+  <button class="btn">Save</button>
+</form>
+{% endblock %}

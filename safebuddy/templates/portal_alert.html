@@ -1,0 +1,12 @@
+{% extends 'portal_base.html' %}{% from '_macros.html' import token with context %}
+{% block title %}Alert{% endblock %}
+{% block content %}
+<div class="card"><p><b>{{ summary(item) }}</b></p>
+  <p>They asked: {{ {'call_me': 'Please call me.', 'check_with_me': 'Please check this with me.'}[item.request] }}</p>
+  <p class="sub">{{ item.created }} UTC · only this summary is shared</p></div>
+{% if item.status in ('sent', 'helping') %}
+<form method="post" class="stack" style="margin-top:14px">{{ token() }}
+  {% if item.status == 'sent' %}<button class="btn" name="status" value="helping">I am helping</button>{% endif %}
+  <button class="btn ghost" name="status" value="resolved">Mark as resolved</button></form>
+{% else %}<p class="empty">This alert is closed.</p>{% endif %}
+{% endblock %}

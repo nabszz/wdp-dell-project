@@ -1,0 +1,24 @@
+{% macro token() %}<input type="hidden" name="csrf" value="{{ csrf() }}" />{% endmacro %}
+
+{# A delete button that always asks first. #}
+{% macro remove(url, label, sure, yes) %}
+<details class="confirm"><summary>🗑️ {{ label }}</summary>
+  <form method="post" action="{{ url }}">{{ token() }}<b>{{ sure }}</b><button class="btn danger">{{ yes }}</button></form>
+</details>
+{% endmacro %}
+
+{% macro radios(name, options, current) %}
+{% for value, label in options %}
+<label class="pick"><input type="radio" name="{{ name }}" value="{{ value }}" {{ 'checked' if value == current }} required /> {{ label }}</label>
+{% endfor %}
+{% endmacro %}
+
+{# Search and filter. pages.js submits it as the user types. #}
+{% macro search(label, filter='', options=(), all='') %}
+<form class="search" method="get" data-live>
+  <input name="q" type="search" value="{{ request.args.get('q', '') }}" placeholder="{{ label }}" aria-label="{{ label }}" maxlength="60" />
+  {% if options %}<select name="{{ filter }}" aria-label="{{ all }}"><option value="">{{ all }}</option>
+    {% for v, l in options %}<option value="{{ v }}" {{ 'selected' if request.args.get(filter) == v }}>{{ l }}</option>{% endfor %}</select>{% endif %}
+  <button class="btn ghost">{{ label }}</button>
+</form>
+{% endmacro %}

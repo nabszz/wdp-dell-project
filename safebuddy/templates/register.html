@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% from '_macros.html' import token, radios with context %}
+{% block title %}{{ t('make_account') }}{% endblock %}
+{% block content %}
+<form method="post" class="stack">{{ token() }}
+  <fieldset><legend>{{ t('who_am_i') }}</legend>{{ radios('role', [('pwid', '🛡️ ' ~ t('role_pwid')), ('supporter', '🤝 ' ~ t('role_supporter'))], request.form.get('role', 'pwid')) }}</fieldset>
+  <label class="field">{{ t('name') }}<input name="display_name" value="{{ request.form.get('display_name', '') }}" required maxlength="40" /></label>
+  <label class="field">{{ t('username') }}<input name="username" value="{{ request.form.get('username', '') }}" autocomplete="username" required maxlength="30" /></label>
+  <label class="field">{{ t('password') }}<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" /></label>
+  <p class="sub">{{ t('password_tip') }}</p>
+  <fieldset><legend>{{ t('level') }}</legend>{{ radios('support_level', [('simple', t('level_simple')), ('standard', t('level_standard'))], request.form.get('support_level', 'standard')) }}</fieldset>
+  <button class="btn">{{ t('make_account') }}</button>
+</form>
+{% endblock %}

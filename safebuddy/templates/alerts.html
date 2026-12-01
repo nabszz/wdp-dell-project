@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% from '_macros.html' import token, radios, remove with context %}
+{% block title %}{{ t('alerts') }}{% endblock %}
+{% block content %}
+<form class="search" method="get" data-live><select name="status" aria-label="{{ t('search') }}"><option value="">{{ t('all') }}</option>
+  {% for s in STATUSES %}<option value="{{ s }}" {{ 'selected' if request.args.get('status') == s }}>{{ t('st_' ~ s) }}</option>{% endfor %}</select><button class="btn ghost">{{ t('search') }}</button></form>
+<div class="stack">
+{% for a in items %}
+<div class="card">
+  <span class="chip">{{ t('st_' ~ a.status) }}</span>{% if a.seen %} <span class="chip">👀 {{ t('seen') }}</span>{% endif %}
+  <p><b>{{ t('cat_' ~ a.category) }}</b> · {{ t('req_' ~ a.request) }}</p>
+  {% if a.who %}<p>🤝 {{ a.who }}</p>{% endif %}
+  <p class="sub">{{ a.created }} UTC</p>
+  {% if a.status in ('sent', 'helping') %}
+  <form method="post" action="{{ url_for('alert_update', item_id=a.id) }}" class="stack">{{ token() }}
+    {{ radios('request', [('call_me', t('req_call_me')), ('check_with_me', t('req_check_with_me'))], a.request) }}
+    <button class="btn ghost">{{ t('save') }}</button>
+    <button class="btn" name="cancel" value="1">✅ {{ t('i_am_ok') }}</button>
+  </form>{% endif %}
+  {{ remove(url_for('alert_delete', item_id=a.id), t('delete'), t('sure'), t('yes_delete')) }}
+</div>
+{% else %}<p class="empty">{{ t('nothing') }}</p>{% endfor %}
+</div>
+{% endblock %}

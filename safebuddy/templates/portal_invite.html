@@ -1,0 +1,13 @@
+{% extends 'portal_base.html' %}{% from '_macros.html' import token with context %}
+{% block title %}Invitation{% endblock %}
+{% block content %}
+{% if link %}
+<div class="card"><p><b>{{ link.pwid_name }}</b> would like your support.</p>
+  <p>You may get help requests about: {% for c in CATEGORIES if link['can_' ~ c] %}{{ c }}s{{ ', ' if not loop.last }}{% else %}nothing yet{% endfor %}.</p>
+  <p>You will not see their messages, call list, contacts, saved checks or place. They can pause or stop at any time.</p></div>
+<form method="post" class="stack" style="margin-top:14px">{{ token() }}<input type="hidden" name="code" value="{{ link.invite_code }}" />
+  <button class="btn" name="answer" value="accept">Accept</button><button class="btn ghost" name="answer" value="decline">Decline</button></form>
+{% else %}
+<form method="post" class="stack">{{ token() }}<label class="field">Invite code<input name="code" required maxlength="10" autocomplete="off" /></label><button class="btn">Continue</button></form>
+{% endif %}
+{% endblock %}

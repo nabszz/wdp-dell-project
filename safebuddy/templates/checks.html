@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% from '_macros.html' import search, remove with context %}
+{% block title %}{{ t('checks') }}{% endblock %}
+{% block content %}
+<p class="sub">{{ t('checks_tip') }}</p>
+{{ search(t('search'), 'risk', [('green', t('risk_green')), ('amber', t('risk_amber')), ('red', t('risk_red'))], t('all')) }}
+<div class="stack">
+{% for c in items %}
+<div class="card">
+  <span class="light {{ c.risk }}">{{ {'green': '✅', 'amber': '⏸️', 'red': '🛑'}[c.risk] }} {{ t('risk_' ~ c.risk) }}</span>
+  <p><b>{{ t('kind_' ~ c.kind) }}</b> {{ c.masked }}</p>
+  {% if c.note %}<p>{{ c.note }}</p>{% endif %}
+  <p class="sub">{{ c.created }} UTC</p>
+  <a class="btn ghost" href="{{ url_for('check_edit', item_id=c.id) }}">✏️ {{ t('note') }}</a>
+  {{ remove(url_for('check_delete', item_id=c.id), t('delete'), t('sure'), t('yes_delete')) }}
+</div>
+{% else %}<p class="empty">{{ t('nothing') }}</p>{% endfor %}
+</div>
+{% if items %}{{ remove(url_for('check_delete_all'), t('delete_all'), t('sure'), t('yes_delete')) }}{% endif %}
+{% endblock %}

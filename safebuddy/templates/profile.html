@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% from '_macros.html' import token, radios with context %}
+{% block title %}{{ t('profile') }}{% endblock %}
+{% block content %}
+<form method="post" class="stack">{{ token() }}
+  <label class="field">{{ t('name') }}<input name="display_name" value="{{ user.display_name }}" required maxlength="40" /></label>
+  {% if user.role == 'pwid' %}
+  <fieldset><legend>{{ t('level') }}</legend>{{ radios('support_level', [('simple', t('level_simple')), ('standard', t('level_standard'))], user.support_level) }}</fieldset>
+  <fieldset><legend>{{ t('sharing') }}</legend>{{ radios('sharing', [('on', '🟢 ' ~ t('sharing_on')), ('paused', '⏸️ ' ~ t('sharing_paused')), ('off', '⛔ ' ~ t('sharing_off'))], user.sharing) }}
+    <p class="sub">{{ t('sharing_tip') }}</p></fieldset>
+  {% endif %}
+  <button class="btn">{{ t('save') }}</button>
+</form>
+<details class="confirm"><summary>🗑️ {{ t('delete_account') }}</summary>
+  <form method="post" action="{{ url_for('profile_delete') }}" class="stack">{{ token() }}
+    <b>{{ t('delete_account_tip') }}</b>
+    <label class="field">{{ t('password') }}<input name="password" type="password" autocomplete="current-password" required /></label>
+    <button class="btn danger">{{ t('yes_delete') }}</button>
+  </form>
+</details>
+{% endblock %}

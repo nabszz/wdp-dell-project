@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% from '_macros.html' import token with context %}
+{% block title %}{{ t('note') }}{% endblock %}
+{% block back %}<a class="back-link" href="{{ url_for('checks') }}">← {{ t('checks') }}</a>{% endblock %}
+{% block content %}
+<p><b>{{ t('kind_' ~ item.kind) }}</b> {{ item.masked }} · {{ t('risk_' ~ item.risk) }}</p>
+<form method="post" class="stack">{{ token() }}
+  <label class="field">{{ t('note') }}<input name="note" value="{{ request.form.get('note', item.note) }}" maxlength="200" /></label>
+  <p class="sub">{{ t('note_tip') }}</p>
+  <button class="btn">{{ t('save') }}</button>
+</form>
+{% endblock %}

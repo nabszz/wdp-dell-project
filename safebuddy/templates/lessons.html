@@ -1,0 +1,14 @@
+{% extends 'portal_base.html' %}{% from '_macros.html' import search, remove with context %}
+{% block title %}Practice lessons{% endblock %}
+{% block content %}
+<p class="sub">People you support see these in their practice quiz. Use short sentences.</p>
+<a class="btn" href="{{ url_for('lesson_new') }}" style="margin-bottom:12px">＋ New lesson</a>
+{{ search('Search') }}
+<div class="stack">
+{% for l in items %}
+<div class="card"><b>{{ l.title }}</b> <span class="chip">{{ l.answer }}</span><p>{{ l.scenario }}</p><p class="sub">{{ l.why }}</p>
+  <a class="btn ghost" href="{{ url_for('lesson_edit', item_id=l.id) }}">✏️ Edit</a>
+  {{ remove(url_for('lesson_delete', item_id=l.id), 'Delete', 'Are you sure?', 'Yes, delete') }}</div>
+{% else %}<p class="empty">No lessons yet.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'portal_base.html' %}{% from '_macros.html' import token, search with context %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+{% set names = {'sent': 'New', 'helping': 'Being helped', 'resolved': 'Resolved', 'cancelled': 'They are OK'} %}
+<div id="live" data-updates="{{ url_for('portal_updates') }}" role="status" hidden><a class="btn" href="{{ url_for('portal') }}">🔔 Something changed. Refresh.</a></div>
+{{ search('Search', 'status', names.items(), 'All') }}
+<div class="stack">
+{% for a in items %}
+<a class="card card-link" href="{{ url_for('portal_alert', item_id=a.id) }}"><span class="chip">{{ names[a.status] }}</span>
+  <p><b>{{ summary(a) }}</b></p><p class="sub">{{ a.created }} UTC</p></a>
+{% else %}<p class="empty">No alerts.</p>{% endfor %}
+</div>
+<div class="section-h"><h2>People I support</h2></div>
+<div class="stack">
+{% for p in people %}
+<div class="card"><b>{{ p.pwid_name }}</b>
+  {% if p.paused or p.sharing != 'on' %}<p>⏸️ Sharing is not active. This is their choice.</p>
+  {% else %}<p>They allow: {% for c in CATEGORIES if p['can_' ~ c] %}{{ c }}s{{ ', ' if not loop.last }}{% else %}nothing yet{% endfor %}</p>{% endif %}
+  <details class="confirm"><summary>Stop supporting</summary><form method="post" action="{{ url_for('portal_leave', item_id=p.id) }}">{{ token() }}<b>Are you sure?</b><button class="btn danger">Yes, stop</button></form></details></div>
+{% else %}<p class="empty">No one yet. Ask them for an invite code.</p>{% endfor %}
+</div>
+{% endblock %}

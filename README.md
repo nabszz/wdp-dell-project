@@ -1,101 +1,126 @@
 # SafeBuddy
 
-A web app draft that helps persons with intellectual disability (ID) deal with **scam calls**.
+A Flask web app that helps persons with intellectual disability (PWIDs) deal with **scam calls**, and with suspicious messages and links.
 It is designed around how [MINDS](https://www.minds.org.sg/resources/about-intellectual-disability/) supports persons with ID: visual aids, simple language, patience and choice.
 
-> **Status:** draft. "SafeBuddy" is a placeholder name.
+> **Status:** draft. "SafeBuddy" is a placeholder name. MINDS has not reviewed or endorsed it.
+
+**Problem:** How might we use technology to (1) better protect PWIDs from scams and phishing through protective friction, and (2) enable co-monitoring of threats without infringing on a PWID's privacy or personal space?
 
 ## Run it
 
-You need Python 3. From the project folder:
+You need Python 3.10 or newer. In PowerShell, from the project folder:
 
 ```powershell
-python -m http.server 5173 --directory webapp
+python -m venv .venv
 ```
 
-Then open <http://localhost:5173>. There is nothing to install or build.
+```powershell
+.venv\Scripts\python -m pip install -r requirements.txt
+```
 
-To see the app with sample contacts, go to **Me → Load demo people**.
-This replaces any contacts already saved. Remove the button before release.
+```powershell
+.venv\Scripts\python -m flask --app safebuddy run
+```
 
-## What it does
+Open <http://localhost:5000>. Checking, the helper and the quiz work without signing in.
 
-| Screen | What the user can do |
+For a local demo with fictional accounts:
+
+```powershell
+.venv\Scripts\python -m flask --app safebuddy seed-demo
+```
+
+This adds `alex` (PWID) and `sam` (supporter). The password for both is `demo-only-pass`. Do not use these on a public server.
+
+## Features
+
+| | Feature | Create | View | Update | Delete |
+| --- | --- | --- | --- | --- | --- |
+| A | Safety checks | Save a check | List, search, filter | Edit note | One or all |
+| B | Trusted supporters and consent | Invite | List, search | Topics, pause | Remove |
+| C | Help requests and alerts | Send | List, filter, status | Change request, "I am OK", helping, resolved | Delete |
+| D | Profile and support level | Register | Profile | Name, Simple View, sharing | Delete account |
+| E | Learning content | New lesson | List, search | Edit | Delete |
+
+Use cases are in [docs/use-cases.md](docs/use-cases.md).
+
+Also included: first-run guide, 4 languages, read-aloud, 3 text sizes, a traffic-light result, a yes/no safety checklist, a scam helper, a practice quiz, search as you type, and a live notice for supporters.
+
+## Privacy choices
+
+| From our brief | How it works here |
 | --- | --- |
-| **First-run guide** | Pick a language, see 4 picture slides, type a name |
-| **Home** | Hold the big button for 3 seconds to get help, check a number, tap what the caller said, call a help line |
-| **Alert** | Open a ready-made SMS to up to 6 safe people, call ScamShield, or say "I am OK" |
-| **People** | Add safe people by hand, or pick them from the phone |
-| **Helper** | Tap pictures or type to get scam advice |
-| **Learn** | See 6 scam signs, the A-C-T steps and a 6-question "Scam or Safe?" quiz |
-| **Me** | Change name, language, text size and automatic read-aloud |
+| Check on the device first | `risk.js` checks numbers, messages and links in the browser. Contacts stay in the browser. |
+| No silent logging | A check is saved only when the user presses Save. |
+| Redacted details | The server only accepts masked values: 2 digits of a number, the site name of a link, nothing from a message. |
+| Redacted alerts | A supporter sees a fixed sentence, such as "Alex paused on a call and asked for help." |
+| Revocable consent | The user picks each supporter and topic, and can pause or remove at any time. It takes effect at once, also for old alerts. |
+| No location | The app never asks for location. |
+| Shared visibility | "My supporters" shows what supporters can and cannot see. Each help request shows its exact text before sending. |
+| Private read-aloud | The first use shows "Others may hear. Use headphones?" |
+| Local preferences | Language and text size stay in the browser. A cookie holds only the language. |
+| Safer chatbot | A reminder is always shown. NRICs and runs of 6 or more digits are hidden. Chat is never sent or saved. |
+| Confirm first | Calls and help requests always need a confirmation tap. |
+| Data minimisation | Passwords are hashed. Records can be deleted, and deleting an account deletes its records. |
 
-Languages: English, 中文, Bahasa Melayu, தமிழ். Most screens have a speaker button that reads the words aloud.
+## Number and link checks
 
-### How the number check works
-
-The user types the number. The app compares it with the safe people list.
-
-| Result | Rule |
+| Result | When |
 | --- | --- |
-| Known | The full number, including country code, matches a safe person |
-| Overseas | Not a safe person, and starts with `+` but not `+65`, or `00` but not `0065` |
-| Unknown | Anything else |
+| ✅ Known | The full number, with country code, is in the user's list |
+| ⏸️ Be careful | Unknown local number, or a message or link with no clear danger signs |
+| 🛑 Stop | Overseas number, or scam signs in a message or link |
 
-**A "known" result is not proof.** Caller ID can be faked, so the app still says never to give an OTP or password.
-
-### Help lines
-
-| Number | For |
-| --- | --- |
-| 1799 | ScamShield Helpline |
-| 1800 255 0000 | Police hotline |
-| 6479 5655 | MINDS office |
-
-The app always asks before opening the phone dialler.
-
-## How it fits MINDS
-
-- **Colours:** blue `#00A5E3`, coral `#EF5B5D`, yellow `#FFF4B1`, ink `#344054`, read from minds.org.sg.
-- **Fonts:** Sen for headings, Manrope for body text, also from minds.org.sg.
-- **Text size:** 18px to start (minds.org.sg uses 15px), with two larger sizes.
-- **Language:** short sentences, with pictures beside actions.
-- **Practice:** the quiz explains every answer and stays encouraging.
-
-The layout follows the team's reference mock-up. MINDS has not reviewed or endorsed this draft.
+"Known" is not proof, because caller ID can be faked. Messages and links are never marked safe. These are simple rules and will miss some scams.
 
 ## Project files
 
 ```text
-webapp/
-  index.html             Page shell
-  css/styles.css         Colours, fonts and layout
-  js/app.js              Screens and logic
-  js/i18n.js             All text in 4 languages
-  sw.js                  Offline cache
-  manifest.webmanifest   Install settings
-  icons/icon.svg         App icon
-.claude/launch.json      Local preview server settings
+safebuddy/
+  __init__.py      App setup
+  models.py        Python classes for the five features
+  routes.py        Pages, JSON API, access rules
+  validation.py    Input checks
+  schema.sql       SQLite tables
+  i18n.py          Text for the Jinja pages
+  templates/       Jinja pages
+  static/          App screens, styles, on-device checks, offline cache
+tests/             Python and JavaScript tests
+docs/              Use cases
 ```
 
-It is plain HTML, CSS and JavaScript. The name, settings and safe people are saved only in the browser (`localStorage`).
+The database and secret key are created in `instance/`, which is not committed.
+
+## Tests
+
+```powershell
+.venv\Scripts\python -m unittest discover -s tests
+```
+
+```powershell
+node --test tests/risk.test.js
+```
 
 ## Known limits
 
-- **It does not detect incoming calls.** A web page cannot see who is calling. This needs native code in the Android app.
-- **The alert does not send by itself.** It opens the phone's SMS app and the user must press send.
+- **It does not detect incoming calls.** A web page cannot see who is calling. This needs native Android code.
 - **The helper is not AI yet.** It uses set replies and keyword matching.
-- **"Get from my phone"** needs a browser with the Contact Picker API, such as Chrome on Android.
-- **Read-aloud** depends on the voices on the device. Tamil and Malay may be missing.
+- **Without an account, help uses SMS.** The user must press send in their message app.
+- **Alerts refresh every 5 seconds while the page is open.** There are no push notifications.
+- **The supporter pages are in English only.** Lessons appear in the language the supporter wrote them in.
+- **Sign-in limits are kept in memory** and reset when the server restarts.
+- **Anyone can register as a supporter,** but they see nothing until a PWID gives them an invite code.
 - **Not tested on a real phone:** calls, SMS, contact picking, read-aloud and offline use.
+- **Before hosting:** use HTTPS, set `SECRET_KEY` and `SAFEBUDDY_HTTPS=1`, and use a production server.
 
 ## To do
 
 - [ ] Native-speaker check of the Chinese, Malay and Tamil text
 - [ ] Confirm the 1799 and police numbers, the overseas `+` rule and the A-C-T wording against official sources
 - [ ] Review with MINDS staff and test with users
-- [ ] Detect incoming calls (Android)
-- [ ] Connect a real AI chatbot
-- [ ] Build the APK
-- [ ] Build the pitch-deck website with real data and a QR code to the app
-- [ ] Remove "Load demo people"
+- [ ] Excel export and upload (optional in the brief)
+- [ ] Real AI chatbot
+- [ ] Detect incoming calls and build the APK
+- [ ] Pitch-deck website with real data and a QR code
+- [ ] Figma prototype and slides

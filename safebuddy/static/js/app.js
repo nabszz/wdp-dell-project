@@ -16,36 +16,26 @@
   let route = S.onboarded ? "home" : "onboarding";
   let obStep = 0;
   let chatLog = [];
+  let account = { user: null, supporters: [], lessons: [], csrf: "" };
+  let checkTab = "number";
+  let help = null; // { category, picked, phase, id, status, seen }
   let quiz = null; // { i, score, answer: null | "scam" | "safe" }
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} setLangCookie(); }
+  // The Jinja pages read the language from this cookie. It holds nothing else.
+  function setLangCookie() { document.cookie = `lang=${S.lang}; path=/; max-age=31536000; SameSite=Lax`; }
 
   // ---------- Helpers ----------
   const $ = (sel, root = document) => root.querySelector(sel);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function t(key, vars = {}) {
     let s = (STRINGS[S.lang] && STRINGS[S.lang][key]) ?? STRINGS.en[key] ?? key;
-    for (const k in vars) s = s.replace(`{${k}}`, vars[k]);
+    for (const k in vars) s = s.replace(`{${k}}`, () => vars[k]);
     return s;
   }
   const plain = (html) => html.replace(/<[^>]+>/g, "");
-  const digits = (n) => String(n).replace(/\D/g, "");
-  // Keep a leading "+" when dialling: without it, +65 and overseas numbers reach the wrong place.
-  const dialable = (n) => { const s = String(n).replace(/[^\d+]/g, ""); return (s.startsWith("+") ? "+" : "") + digits(s); };
-  // Full international form, so a number only matches when the country matches too.
-  // "9123 4567", "65 9123 4567" and "+65 9123 4567" all become "+6591234567".
-  const normalize = (n) => {
-    const s = dialable(n);
-    if (s.startsWith("+")) return s;
-    if (s.startsWith("00")) return "+" + s.slice(2);
-    if (/^\d{8}$/.test(s)) return "+65" + s;
-    if (/^65\d{8}$/.test(s)) return "+" + s;
-    return s;
-  };
-  const sameNumber = (a, b) => digits(a) !== "" && normalize(a) === normalize(b);
-  // In Singapore, telcos add a "+" to calls from overseas (IMDA rule). "+" but not "+65" = overseas.
-  const isOverseas = (n) => { const s = normalize(n); return s.startsWith("+") && !s.startsWith("+65"); };
+  const { digits, dialable, sameNumber } = Risk;
   const initials = (n) => n.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
   const COLORS = ["#00A5E3", "#EF5B5D", "#1F9D6B", "#7A5AF8", "#E29A00", "#0083B5"];
   const colorFor = (n) => COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
@@ -75,13 +65,39 @@
   const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
   const sayBtn = (text) => `<button class="say" data-say="${esc(plain(text))}" aria-label="${esc(t("listen"))}">${icon("speaker")}</button>`;
 
+  // ---------- Account (optional; the app works without signing in) ----------
+  async function loadAccount() {
+    try {
+      const r = await fetch("/api/me");
+      if (!r.ok) return;
+      account = await r.json();
+      const simple = !!account.user && account.user.support_level === "simple";
+      document.documentElement.toggleAttribute("data-simple", simple);
+      if (["home", "me"].includes(route) && !$("#modal-root").innerHTML && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName) && !$("#checkResult")?.innerHTML) render();
+    } catch { /* offline */ }
+  }
+  async function post(url, data) {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": account.csrf }, body: JSON.stringify(data) });
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  }
+
   // ---------- Read aloud ----------
   let voices = [];
   const warnedVoice = new Set();
   const loadVoices = () => { voices = "speechSynthesis" in window ? speechSynthesis.getVoices() : []; };
   if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 
+  // Privacy cue: before the first read-aloud, remind the user that others may hear.
+  let cued = false;
   function speak(text, btn) {
+    if (!cued && "speechSynthesis" in window) {
+      cued = true;
+      if (!btn) return toast("🎧 " + t("privacyCue"));
+      return openSheet(`<h2>🎧 ${esc(t("privacyCue"))}</h2><div class="stack" style="margin-top:14px">
+        <button class="btn" data-close data-hear="${esc(text)}">${esc(t("listenNow"))}</button>
+        <button class="btn ghost" data-close>${esc(t("no"))}</button></div>`);
+    }
     if (!("speechSynthesis" in window)) return toast(t("voiceMissing"));
     speechSynthesis.cancel();
     document.querySelectorAll(".say.speaking").forEach((b) => b.classList.remove("speaking"));
@@ -127,7 +143,7 @@
   }
 
   // ---------- Router ----------
-  function go(r) { route = r; render(); }
+  function go(r) { if (r === "home") help = null; route = r; render(); if (r === "home") loadAccount(); }
 
   function render() {
     document.documentElement.lang = S.lang;
@@ -182,23 +198,28 @@
           <span class="core"><span class="knob">${icon("hangup")}</span></span>
         </button>
       </div>
+      <button class="link-btn tap-instead" id="tapHelp">${esc(t("tapInstead"))}</button>
       <div class="hold-status" id="holdStatus"></div>
       <div class="rule"><span aria-hidden="true">✋</span><b>${esc(t("rule"))}</b>${sayBtn(t("rule"))}</div>
 
       <div class="card check-card" id="checkCard">
-        <div class="title-row"><h2 style="font-size:1.2em;flex:1">${icon("search")} ${esc(t("checkTitle"))}</h2>${sayBtn(t("checkTitle") + ". " + t("checkSub"))}</div>
-        <p class="sub" style="margin-bottom:12px">${esc(t("checkSub"))}</p>
+        <div class="title-row"><h2 style="font-size:1.2em;flex:1">${icon("search")} ${esc(t("checkTitle"))}</h2>${sayBtn(t("checkTitle") + ". " + t("sub_" + checkTab))}</div>
+        <div class="seg cols-3" style="margin:8px 0">
+          ${["number", "message", "link"].map((k) => `<button data-checktab="${k}" aria-pressed="${checkTab === k}">${esc(t("tab_" + k))}</button>`).join("")}
+        </div>
+        <p class="sub" style="margin-bottom:12px">${esc(t("sub_" + checkTab))}</p>
         <form id="checkForm" class="stack">
-          <label class="field"><span class="sr">${esc(t("phone"))}</span>
-            <input id="checkNum" type="tel" inputmode="tel" autocomplete="off" placeholder="+65 9123 4567" />
+          <label class="field"><span class="sr">${esc(t("tab_" + checkTab))}</span>
+            ${checkTab === "message" ? `<textarea id="checkNum" rows="3" maxlength="2000" autocomplete="off"></textarea>`
+              : `<input id="checkNum" type="${checkTab === "number" ? "tel" : "text"}" inputmode="${checkTab === "number" ? "tel" : "url"}" maxlength="2000" autocomplete="off" spellcheck="false" placeholder="${checkTab === "number" ? "+65 9123 4567" : "example.com"}" />`}
           </label>
           <button class="btn" type="submit">${esc(t("checkBtn"))}</button>
         </form>
         <div id="checkResult" style="margin-top:12px"></div>
       </div>
 
-      <div class="section-h"><h2>${esc(t("quickHelp"))}</h2>${sayBtn(t("quickHelp"))}</div>
-      <div class="qc-grid">
+      <div class="section-h std"><h2>${esc(t("quickHelp"))}</h2>${sayBtn(t("quickHelp"))}</div>
+      <div class="qc-grid std">
         ${TOPICS.map(([k, e]) => `
           <button class="qc c-${k}" data-topic="${k}">
             <span class="go">${icon("arrow")}</span>
@@ -218,26 +239,53 @@
           </button>`).join("")}
       </div>`;
     setupHold($("#sos", el));
-    $("#checkForm", el).addEventListener("submit", (e) => { e.preventDefault(); checkNumber($("#checkNum").value); });
+    $("#checkForm", el).addEventListener("submit", (e) => { e.preventDefault(); runCheck($("#checkNum").value); });
+    $("#tapHelp", el).addEventListener("click", () => startHelp("call"));
     return `${t("needHelpSay")} ${t("rule")}`;
   }
 
-  // Number check: the core feature. Known contact → safe; overseas → high risk; unknown → careful.
-  function checkNumber(num) {
+  // On-device check. Nothing is sent or saved unless the user presses "Save".
+  const LIGHT = { green: "✅", amber: "⏸️", red: "🛑" };
+  function runCheck(value) {
     const out = $("#checkResult");
-    if (!digits(num)) { out.innerHTML = ""; return; }
-    const hit = S.contacts.find((c) => sameNumber(c.phone, num));
-    const [cls, emoji, head, tip] = hit
-      ? ["ok", "✅", t("known", { name: hit.name }), t("knownTip")]
-      : isOverseas(num)
-        ? ["bad", "🌍", t("overseas"), t("overseasTip")]
-        : ["warn", "⚠️", t("unknown"), t("unknownTip")];
-    out.innerHTML = `<div class="result ${cls}">
-      <div class="row"><span class="big" aria-hidden="true">${emoji}</span><b style="flex:1">${esc(head)}</b>${sayBtn(head + ". " + tip)}</div>
-      <p>${esc(tip)}</p>
-      ${hit ? "" : `<button class="btn coral" data-go="alert" style="margin-top:12px">${icon("users")} ${esc(t("sendHelp"))}</button>`}
-    </div>`;
-    speak(`${head}. ${tip}`);
+    const r = checkTab === "number" ? Risk.number(value, S.contacts) : Risk[checkTab](value);
+    if (!r) { out.innerHTML = `<p class="flash error" role="status">⚠️ ${esc(t("invalid"))}</p>`; return; }
+    const head = t(r.key, { name: r.name }), tip = t(r.key + "Tip"), word = t("light_" + r.risk);
+    const category = checkTab === "number" ? "call" : checkTab, kind = checkTab;
+    out.innerHTML = `<div class="result ${r.risk}" role="status">
+      <span class="light ${r.risk}">${LIGHT[r.risk]} ${esc(word)}</span>
+      <div class="row"><b style="flex:1">${esc(head)}</b>${sayBtn(word + ". " + head + " " + tip)}</div>
+      <p>${esc(tip)}</p><p class="sub" style="margin:8px 0">📱 ${esc(t("onDevice"))}</p>
+      <div class="stack">
+        ${r.risk === "green" ? "" : `<button class="btn" id="askHelp">${icon("users")} ${esc(t("askHelp"))}</button>`}
+        <button class="btn ghost" id="checklist">❓ ${esc(t("checklist"))}</button>
+        <button class="btn ghost" id="saveCheck">${icon("plus")} ${esc(t("saveCheck"))}</button>
+      </div></div>`;
+    const ask = $("#askHelp", out);
+    ask && ask.addEventListener("click", () => startHelp(category));
+    $("#checklist", out).addEventListener("click", () => checklist(category));
+    $("#saveCheck", out).addEventListener("click", async (e) => {
+      if (!account.user) return toast(t("signInFirst"));
+      const b = e.currentTarget;
+      b.disabled = true;
+      try { await post("/api/checks", { kind, masked: r.masked, risk: r.risk }); toast(t("saved")); }
+      catch { b.disabled = false; toast(t("failed")); }
+    });
+    if (S.autoRead) speak(`${word}. ${head} ${tip}`);
+  }
+
+  // Safety checklist: one yes/no question at a time. A "yes" stops straight away.
+  function checklist(category, n = 1) {
+    const end = n === 0 || n > 3;
+    const text = n === 0 ? t("cl_red") : end ? t("cl_amber") : t("cl" + n);
+    openSheet(`<div class="title-row"><h2 style="flex:1">${end ? (n === 0 ? "🛑" : "⏸️") : n + " / 3"} ${esc(text)}</h2>${sayBtn(text)}</div>
+      <div class="stack" style="margin-top:14px">${end
+        ? `<button class="btn" id="clHelp">${esc(t("askHelp"))}</button><button class="btn ghost" data-close>${esc(t("done"))}</button>`
+        : `<button class="btn ghost" id="clYes">${esc(t("yes"))}</button><button class="btn ghost" id="clNo">${esc(t("no"))}</button>`}</div>`, (sheet) => {
+      if (end) return $("#clHelp", sheet).addEventListener("click", () => { closeSheet(); startHelp(category); });
+      $("#clYes", sheet).addEventListener("click", () => checklist(category, 0));
+      $("#clNo", sheet).addEventListener("click", () => checklist(category, n + 1));
+    });
   }
 
   // Press-and-hold 3 s: prevents accidental alerts but stays a single gesture.
@@ -248,7 +296,7 @@
     const tick = () => {
       const p = Math.min((performance.now() - start) / HOLD, 1);
       btn.style.setProperty("--p", p);
-      if (p >= 1) { fired = true; stop(false); navigator.vibrate && navigator.vibrate([200, 100, 200]); go("alert"); return; }
+      if (p >= 1) { fired = true; stop(false); navigator.vibrate && navigator.vibrate([200, 100, 200]); startHelp("call"); return; }
       raf = requestAnimationFrame(tick);
     };
     const begin = (e) => {
@@ -276,49 +324,104 @@
     btn.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") stop(); });
   }
 
-  // ---------- Scam alert: tell safe people to call back ----------
+  // ---------- Ask for help: preview, choose who, confirm, then send ----------
   const SPOTS = [[20, 22], [80, 20], [9, 60], [91, 62], [32, 90], [70, 90]];
 
+  function startHelp(category) { help = { category, picked: null, phase: "preview" }; go("alert"); }
+
+  // Signed in with sharing on: tell supporters in the app. Otherwise: text safe people saved on this phone.
+  function helpOptions() {
+    if (account.user && account.user.sharing !== "on") return { mode: "off", people: [] };
+    const sup = account.supporters.filter((s) => s.can.includes(help.category));
+    if (sup.length) return { mode: "app", people: sup.slice(0, SPOTS.length).map((s) => ({ id: s.id, name: s.label })) };
+    return { mode: "sms", people: S.contacts.slice(0, SPOTS.length).map((c, id) => ({ id, name: c.name, phone: c.phone })) };
+  }
+
   function viewAlert(el) {
-    const people = S.contacts.slice(0, SPOTS.length);
-    const sub = people.length ? t("alertSub") : t("alertNoPeople");
+    if (!help) help = { category: "call", picked: null, phase: "preview" };
+    const { mode, people } = help.options || helpOptions();
+    if (!help.picked) help.picked = new Set(people.length === 1 ? [people[0].id] : []);
+    const name = (account.user && account.user.name) || S.name || t("friend");
+    const preview = help.phase === "preview";
+    const shared = mode === "sms" ? t("smsBody") : t("share_" + help.category, { name });
+    const status = { sending: t("sending"), failed: t("sendFail"), sms: t("smsOpened") }[help.phase]
+      || (help.phase === "sent" ? (help.status === "sent" ? t(help.seen ? "st_seen" : "st_sent") : t("st_" + help.status)) : "");
+    const sub = !preview ? status : people.length ? t("chooseWho") : t(mode === "off" ? "sharingOff" : "nobody");
     el.innerHTML = `
       <div class="alert">
         <div class="top">
           <button class="icon-btn back" data-go="home" aria-label="${esc(t("back"))}">${icon("back")}</button>
           ${sayBtn(t("rule") + " " + sub)}
         </div>
-        <div class="me-ring">${avatar(S.name || "🙂")}</div>
         <h1>${esc(t("alertTitle"))}</h1>
-        <p>${esc(sub)}</p>
-        <div class="radar">
+        <p role="status"><b>${esc(sub)}</b></p>
+        ${people.length ? `<div class="radar">
           <span class="ring" style="width:100%;height:100%"></span>
           <span class="ring" style="width:68%;height:68%"></span>
           <span class="ring" style="width:40%;height:40%"></span>
-          <span class="pulse"></span>
+          ${help.phase === "sending" ? `<span class="pulse"></span>` : ""}
           <span class="center">${icon("radio")}</span>
           ${people.map((c, i) => `
-            <button class="person" style="left:${SPOTS[i][0]}%;top:${SPOTS[i][1]}%" data-callperson="${i}">
-              ${avatar(c.name)}<span>${esc(c.name)}</span>
+            <button class="person ${help.picked.has(c.id) ? "sent" : ""}" style="left:${SPOTS[i][0]}%;top:${SPOTS[i][1]}%" data-pick="${c.id}" aria-pressed="${help.picked.has(c.id)}" ${preview ? "" : "disabled"}>
+              ${avatar(c.name)}<span>${help.picked.has(c.id) ? "✅ " : ""}${esc(c.name)}</span>
             </button>`).join("")}
-        </div>
+        </div>` : ""}
         <div class="actions">
-          ${people.length ? `<button class="btn white" id="sendHelp">${icon("send")} ${esc(t("sendHelp"))}</button>` : ""}
+          ${preview && people.length ? `<div class="share-box"><b>👀 ${esc(t("shareTitle"))}</b><p>“${esc(shared)}”</p><p>🔒 ${esc(t("shareNot"))}</p></div>
+          <button class="btn white" id="sendHelp" ${help.picked.size ? "" : "disabled"}>${icon("send")} ${esc(t(mode === "sms" ? "confirmSms" : "confirmSend"))}</button>` : ""}
           <button class="btn coral" data-line="1799" data-label="line_1799">${icon("shield")} ${esc(t("call1799"))}</button>
           <button class="btn outline-white" id="imOk">${icon("check")} ${esc(t("imOk"))}</button>
         </div>
       </div>`;
 
+    el.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => {
+      const id = +b.dataset.pick;
+      help.picked.has(id) ? help.picked.delete(id) : help.picked.add(id);
+      render();
+    }));
     const send = $("#sendHelp", el);
-    send && send.addEventListener("click", () => {
-      const nums = people.map((c) => dialable(c.phone)).join(",");
-      el.querySelectorAll(".person").forEach((p) => p.classList.add("sent"));
-      location.href = `sms:${nums}?body=${encodeURIComponent(t("smsBody"))}`;
+    send && send.addEventListener("click", () => sendHelp(mode, people));
+    $("#imOk", el).addEventListener("click", async () => {
+      if (help.id) {
+        try { await post(`/api/alerts/${help.id}/ok`, {}); } catch { return toast(t("failed")); }
+      }
+      go("home");
+      toast(t("wellDone"));
     });
-    $("#imOk", el).addEventListener("click", () => { go("home"); toast(t("wellDone")); });
-    // Always read this screen aloud — the user may be anxious.
-    speak(`${t("rule")} ${sub}`);
-    return null;
+    return preview ? `${t("rule")} ${sub}` : status;
+  }
+
+  async function sendHelp(mode, people) {
+    const mine = help, chosen = people.filter((p) => mine.picked.has(p.id));
+    mine.options = { mode, people };
+    const show = (phase) => { mine.phase = phase; if (help === mine && route === "alert") render(); };
+    if (mode === "sms") {
+      show("sms");
+      location.href = `sms:${chosen.map((c) => dialable(c.phone)).join(",")}?body=${encodeURIComponent(t("smsBody"))}`;
+      return;
+    }
+    show("sending");
+    try {
+      const r = await post("/api/alerts", { category: mine.category, request: "call_me", supporters: chosen.map((c) => c.id) });
+      Object.assign(mine, { id: r.id, status: "sent", seen: false });
+      show("sent");
+      pollHelp(mine);
+    } catch { show("failed"); }
+  }
+
+  // Only runs while the user is on the alert screen.
+  function pollHelp(mine) {
+    setTimeout(async () => {
+      if (help !== mine || route !== "alert") return;
+      try {
+        const r = await (await fetch("/api/alerts/" + mine.id)).json();
+        if (r.status && (r.status !== mine.status || r.seen !== mine.seen)) {
+          Object.assign(mine, r);
+          if (help === mine && route === "alert" && !$("#modal-root").innerHTML) render();
+        }
+      } catch { /* try again */ }
+      pollHelp(mine);
+    }, 5000);
   }
 
   // ---------- People: safe contacts ----------
@@ -428,11 +531,13 @@
   function chatOption(val, labelKey) {
     if (val.startsWith("call:")) { const n = val.slice(5); return confirmCall(n, n); }
     if (val === "go:check") {
+      checkTab = "number";
       go("home");
       setTimeout(() => { $("#screen").scrollTo({ top: $("#checkCard").offsetTop - 12, behavior: "smooth" }); $("#checkNum").focus({ preventScroll: true }); }, 50);
       return;
     }
     if (val === "go:practice") { quiz = { i: 0, score: 0, answer: null }; return go("learn"); }
+    if (val === "go:alert") return startHelp("call");
     if (val.startsWith("go:")) return go(val.slice(3));
     if (TOPICS.some(([k]) => k === val)) { chatTopic(val); return render(); }
     chatLog.forEach((m) => (m.opts = null));
@@ -464,6 +569,7 @@
         </div>
         ${last && last.opts ? `<div class="opts">${last.opts.map(([k, v, danger]) =>
           `<button class="opt ${danger ? "danger" : ""}" data-opt="${v}" data-label="${esc(k)}">${esc(optLabel(k))}</button>`).join("")}</div>` : ""}
+        <p class="chat-tip">🔒 ${esc(t("noSensitive"))}</p>
         <form class="chat-input" id="chatForm">
           <input id="chatIn" placeholder="${esc(t("chat_placeholder"))}" aria-label="${esc(t("chat_placeholder"))}" autocomplete="off" />
           <button class="icon-btn" style="background:var(--blue);color:#fff;width:52px;height:52px" aria-label="${esc(t("send"))}">${icon("send")}</button>
@@ -475,7 +581,9 @@
       e.preventDefault();
       const v = $("#chatIn").value.trim();
       if (!v) return;
-      reply(v); render(); $("#chatIn").focus();
+      const safe = Risk.redact(v); // private numbers are never kept or shown
+      if (safe !== v) toast("🔒 " + t("hidden"));
+      reply(safe); render(); $("#chatIn").focus();
     });
     return last && last.who === "bot" ? t(last.key) : null;
   }
@@ -514,7 +622,8 @@
   }
 
   function viewQuiz(el) {
-    const total = QUIZ.length;
+    const all = [...QUIZ, ...account.lessons.map((l) => [null, l.answer, "💡", l])];
+    const total = all.length;
     if (quiz.i >= total) {
       const msg = t("score", { n: quiz.score, total });
       el.innerHTML = `
@@ -531,7 +640,8 @@
       $("#doneQuiz", el).addEventListener("click", () => { quiz = null; render(); });
       return msg;
     }
-    const [qk, correct, e] = QUIZ[quiz.i];
+    const [qk, correct, e, lesson] = all[quiz.i];
+    const question = lesson ? lesson.scenario : t(qk), why = lesson ? lesson.why : t(qk + "_why");
     const a = quiz.answer;
     const right = a === correct;
     el.innerHTML = `
@@ -540,16 +650,16 @@
         <span class="spacer"></span>
         <span class="chip">${esc(t("q_of", { n: quiz.i + 1, total }))}</span>
       </div>
-      <div class="dots" style="margin:4px 0 16px">${QUIZ.map((_, i) => `<span class="${i === quiz.i ? "on" : ""}"></span>`).join("")}</div>
+      <div class="dots" style="margin:4px 0 16px">${all.map((_, i) => `<span class="${i === quiz.i ? "on" : ""}"></span>`).join("")}</div>
       <div class="quiz-q">
         <span class="emoji" aria-hidden="true">${e}</span>
-        <p>${esc(t(qk))}</p>
-        ${sayBtn(t(qk))}
+        <p>${esc(question)}</p>
+        ${sayBtn(question)}
       </div>
       ${a ? `
         <div class="result ${right ? "ok" : "warn"}" style="margin-top:16px">
-          <div class="row"><span class="big" aria-hidden="true">${right ? "🎉" : "🤔"}</span><b style="flex:1">${esc(right ? t("right") : t("wrong"))}</b>${sayBtn((right ? t("right") : t("wrong")) + " " + t(qk + "_why"))}</div>
-          <p>${esc(t(qk + "_why"))}</p>
+          <div class="row"><span class="big" aria-hidden="true">${right ? "🎉" : "🤔"}</span><b style="flex:1">${esc(right ? t("right") : t("wrong"))}</b>${sayBtn((right ? t("right") : t("wrong")) + " " + why)}</div>
+          <p>${esc(why)}</p>
         </div>
         <button class="btn" id="nextQ" style="margin-top:16px">${esc(t("next"))} ${icon("arrow")}</button>` : `
         <div class="answer-row">
@@ -561,11 +671,11 @@
       quiz.answer = b.dataset.answer;
       if (quiz.answer === correct) { quiz.score++; navigator.vibrate && navigator.vibrate(60); }
       render();
-      speak(`${quiz.answer === correct ? t("right") : t("wrong")} ${t(qk + "_why")}`);
+      if (S.autoRead) speak(`${quiz.answer === correct ? t("right") : t("wrong")} ${why}`);
     }));
     const nx = $("#nextQ", el);
     nx && nx.addEventListener("click", () => { quiz.i++; quiz.answer = null; render(); });
-    return a ? null : t(qk);
+    return a ? null : question;
   }
 
   // ---------- Me / settings ----------
@@ -592,24 +702,18 @@
           <span style="flex:1;font-weight:700;color:var(--ink-strong)">${icon("speaker")} ${esc(t("autoRead"))}</span>
           <button class="toggle" role="switch" id="autoRead" aria-checked="${S.autoRead}" aria-label="${esc(t("autoRead"))}"></button>
         </div>
+        <div class="card stack"><h2 style="font-size:1.1em">🔒 ${esc(t("account"))}</h2>
+          ${account.user
+            ? [["checks", "m_checks"], ["supporters", "m_supporters"], ["alerts", "m_alerts"], ["profile", "m_profile"]].map(([u, k]) => `<a class="btn ghost" href="/${u}">${esc(t(k))}</a>`).join("")
+            : `<a class="btn" href="/login">${esc(t("signIn"))}</a>`}
+        </div>
         <button class="btn ghost" id="tutorial">${esc(t("tutorial"))}</button>
-        <button class="btn ghost" id="demo" style="font-size:.85em;min-height:48px">Load demo people (pitch only)</button>
       </div>
       <p class="credit">Draft · colours &amp; fonts follow MINDS (minds.org.sg) · 中文 / Melayu / தமிழ் need native review</p>`;
 
     $("#nameIn", el).addEventListener("input", (e) => { S.name = e.target.value; save(); });
     $("#autoRead", el).addEventListener("click", () => { S.autoRead = !S.autoRead; save(); render(); });
     $("#tutorial", el).addEventListener("click", () => { obStep = 1; go("onboarding"); });
-    $("#demo", el).addEventListener("click", () => {
-      S.contacts = [
-        { name: "Mum", phone: "8000 0001", rel: "family" },
-        { name: "Ms Tan", phone: "8000 0002", rel: "teacher" },
-        { name: "Uncle Raj", phone: "8000 0003", rel: "carer" },
-        { name: "Siti", phone: "8000 0004", rel: "friend" },
-        { name: "MINDS Hub", phone: "6479 5655", rel: "minds" },
-      ];
-      save(); toast(t("wellDone"));
-    });
     return t("me_title");
   }
 
@@ -679,8 +783,10 @@
     if (!el) return;
     const d = el.dataset;
     if (d.say != null) return speak(d.say, el);
-    if ("close" in d && el.closest(".sheet")) return closeSheet();
+    if ("close" in d && el.closest(".sheet")) { closeSheet(); if (d.hear) speak(d.hear); return; }
+    if (d.go === "alert") return startHelp("call");
     if (d.go) return go(d.go);
+    if (d.checktab) { checkTab = d.checktab; const top = $("#screen").scrollTop; render(); $("#screen").scrollTop = top; return; }
     if (d.topic) { chatTopic(d.topic); return go("chat"); }
     if (d.opt) return chatOption(d.opt, d.label);
     if (d.line) return confirmCall(d.label ? t(d.label) : d.line, d.line);
@@ -688,7 +794,7 @@
     if (d.del != null) { S.contacts.splice(+d.del, 1); save(); return render(); }
     if (d.lang) { S.lang = d.lang; save(); return render(); }
     if (d.size) { S.size = +d.size; save(); return render(); }
-    if (d.oblang) { S.lang = d.oblang; save(); render(); return speak(LANGS[S.lang].label + ". " + t("ob_lang")); }
+    if (d.oblang) { S.lang = d.oblang; save(); return render(); }
     if (d.ob) {
       const nameIn = $("#obName");
       if (nameIn) { S.name = nameIn.value.trim(); save(); }
@@ -699,6 +805,8 @@
     }
   });
 
+  setLangCookie();
   render();
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  loadAccount();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 })();

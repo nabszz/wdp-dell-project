@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% from '_macros.html' import token with context %}
+{% block title %}{{ item.label if item else t('add_supporter') }}{% endblock %}
+{% block back %}<a class="back-link" href="{{ url_for('supporters') }}">← {{ t('supporters') }}</a>{% endblock %}
+{% block content %}
+{% set posted = request.method == 'POST' %}
+{% macro val(key) %}{{ request.form.get(key, '') if posted else (item[key] if item else '') }}{% endmacro %}
+{% macro on(key) %}{{ 'checked' if (request.form.get(key) if posted else (item and item[key])) }}{% endmacro %}
+<form method="post" class="stack">{{ token() }}
+  <label class="field">{{ t('name') }}<input name="label" value="{{ val('label') }}" required maxlength="40" /></label>
+  <label class="field">{{ t('relation') }}<select name="relation">{% for r in RELATIONS %}<option value="{{ r }}" {{ 'selected' if val('relation') == r }}>{{ t('rel_' ~ r) }}</option>{% endfor %}</select></label>
+  <fieldset><legend>{{ t('can_get') }}</legend>
+    {% for c in CATEGORIES %}<label class="pick"><input type="checkbox" name="can_{{ c }}" value="1" {{ on('can_' ~ c) }} /> {{ t('cat_' ~ c) }}</label>{% endfor %}
+    <p class="sub">{{ t('sharing_tip') }}</p></fieldset>
+  {% if item %}<label class="pick"><input type="checkbox" name="paused" value="1" {{ on('paused') }} /> ⏸️ {{ t('pause_person') }}</label>{% endif %}
+  <button class="btn">{{ t('save') }}</button>
+</form>
+{% endblock %}
