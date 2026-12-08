@@ -33,6 +33,9 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  touch-action: manipulation; /* no double-tap zoom delay */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 h1, h2, h3, .head { font-family: var(--font-head); color: var(--ink-strong); margin: 0; line-height: 1.2; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -45,6 +48,7 @@ svg.i { width: 1.3em; height: 1.3em; stroke: currentColor; fill: none; stroke-wi
   overflow: clip;
   width: 100%;
   max-width: 420px;
+  height: 100vh;
   height: 100dvh;
   max-height: 880px;
   background: var(--bg);
@@ -55,13 +59,26 @@ svg.i { width: 1.3em; height: 1.3em; stroke: currentColor; fill: none; stroke-wi
 @media (min-width: 500px) {
   #phone { border-radius: 40px; box-shadow: 0 30px 80px rgba(0, 80, 120, .25); height: 92dvh; }
 }
-#screen { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 20px 20px 24px; }
+#screen {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 24px calc(20px + env(safe-area-inset-left));
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  scroll-padding: 24px 0 120px;
+}
+#screen.enter > * { animation: enter .22s ease-out both; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 499px) {
+  /* Real phone: fill the whole screen, no frame. */
+  body { align-items: stretch; background: var(--bg); }
+  #phone { max-width: none; max-height: none; }
+}
 #screen.full { padding: 0; }
 
 /* ---------- Tab bar ---------- */
 #tabbar {
   display: grid; grid-template-columns: repeat(5, 1fr);
-  margin: 0 12px 12px; padding: 8px;
+  margin: 0 calc(12px + env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  padding: 8px;
   background: #fff; border-radius: 26px;
   box-shadow: 0 8px 30px rgba(16, 24, 40, .12);
 }
@@ -72,6 +89,8 @@ svg.i { width: 1.3em; height: 1.3em; stroke: currentColor; fill: none; stroke-wi
   color: var(--muted); font-size: .68em; font-weight: 700;
 }
 .tab svg.i { width: 26px; height: 26px; }
+.tab { transition: background .15s, color .15s, transform .1s; }
+.tab:active { transform: scale(.92); }
 .tab[aria-current="page"] { color: var(--coral); background: var(--coral-soft); }
 
 /* ---------- Shared bits ---------- */
@@ -312,13 +331,19 @@ label.field input:focus, label.field select:focus { outline: none; border-color:
 
 /* ---------- Modal + toast ---------- */
 .backdrop { position: absolute; inset: 0; background: rgba(16,24,40,.45); display: flex; align-items: flex-end; z-index: 20; animation: fade .15s; }
-.sheet { width: 100%; background: #fff; border-radius: 28px 28px 0 0; padding: 22px 20px 24px; max-height: 90%; overflow-y: auto; animation: up .2s; }
+.sheet { width: 100%; background: #fff; border-radius: 28px 28px 0 0; padding: 22px 20px calc(24px + env(safe-area-inset-bottom)); max-height: 90%; overflow-y: auto; overscroll-behavior: contain; animation: up .22s cubic-bezier(.2,.8,.2,1); }
 .sheet h2 { font-size: 1.35em; margin-bottom: 4px; }
 .sheet .big-num { font-family: var(--font-head); font-size: 2.2em; font-weight: 800; color: var(--ink-strong); text-align: center; margin: 10px 0 18px; letter-spacing: 1px; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
-#toast { position: absolute; left: 50%; bottom: 110px; transform: translateX(-50%) translateY(20px); background: var(--ink-strong); color: #fff; padding: 12px 18px; border-radius: 16px; font-weight: 700; opacity: 0; pointer-events: none; transition: .25s; width: max-content; max-width: 88%; text-align: center; z-index: 30; }
+#toast { position: absolute; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: var(--ink-strong); color: #fff; padding: 12px 18px; border-radius: 16px; font-weight: 700; opacity: 0; pointer-events: none; transition: .25s; width: max-content; max-width: 88%; text-align: center; z-index: 30; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Press feedback so taps feel answered straight away. */
+button:not(.tab):not(:disabled), .btn, a.card-link { transition: transform .1s, filter .15s, background-color .15s; }
+button:not(.tab):not(:disabled):active, .btn:active, a.card-link:active { transform: scale(.97); filter: brightness(.95); }
+/* Account pages: cross-fade between pages in browsers that support it. */
+@view-transition { navigation: auto; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 

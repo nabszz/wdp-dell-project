@@ -66,14 +66,18 @@
   const sayBtn = (text) => `<button class="say" data-say="${esc(plain(text))}" aria-label="${esc(t("listen"))}">${icon("speaker")}</button>`;
 
   // ---------- Account (optional; the app works without signing in) ----------
+  let lastAccount = "";
   async function loadAccount() {
     try {
       const r = await fetch("/api/me");
       if (!r.ok) return;
-      account = await r.json();
+      const text = await r.text();
+      const changed = text !== lastAccount;
+      lastAccount = text;
+      account = JSON.parse(text);
       const simple = !!account.user && account.user.support_level === "simple";
       document.documentElement.toggleAttribute("data-simple", simple);
-      if (["home", "me"].includes(route) && !$("#modal-root").innerHTML && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName) && !$("#checkResult")?.innerHTML) render();
+      if (["home", "me"].includes(route) && !$("#modal-root").innerHTML && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName) && !$("#checkResult")?.innerHTML && changed) render();
     } catch { /* offline */ }
   }
   async function post(url, data) {
@@ -129,6 +133,12 @@
     onMount && onMount(root.querySelector(".sheet"));
   }
   const closeSheet = () => ($("#modal-root").innerHTML = "");
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#modal-root").innerHTML) closeSheet(); });
+  // Phone keyboards cover the lower half: keep the box being typed in visible.
+  document.addEventListener("focusin", (e) => {
+    if (!e.target.matches("input:not([type=radio]):not([type=checkbox]), textarea")) return;
+    setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }), 300);
+  });
 
   function confirmCall(label, number) {
     const q = t("confirmCall", { name: label });
@@ -145,15 +155,22 @@
   // ---------- Router ----------
   function go(r) { if (r === "home") help = null; route = r; render(); if (r === "home") loadAccount(); }
 
+  let shownRoute = null;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   function render() {
     document.documentElement.lang = S.lang;
     document.documentElement.dataset.size = S.size;
     const screen = $("#screen");
+    const moved = route !== shownRoute;
+    const top = screen.scrollTop;
+    shownRoute = route;
     const views = { onboarding: viewOnboarding, home: viewHome, people: viewPeople, chat: viewChat, learn: viewLearn, me: viewMe, alert: viewAlert };
     const auto = (views[route] || viewHome)(screen);
     screen.classList.toggle("full", ["onboarding", "alert", "chat"].includes(route));
     renderTabs();
-    if (route !== "chat") screen.scrollTop = 0;
+    // Same screen re-drawn (language, size, tab inside a card): stay where the person was.
+    if (route !== "chat") screen.scrollTop = moved ? 0 : top;
+    if (moved && !reduceMotion.matches) { screen.classList.remove("enter"); void screen.offsetWidth; screen.classList.add("enter"); }
     if (S.autoRead && auto) speak(auto);
   }
 

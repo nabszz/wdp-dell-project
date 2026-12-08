@@ -33,6 +33,22 @@ For a local demo with fictional accounts:
 
 This adds `alex` (PWID) and `sam` (supporter). The password for both is `demo-only-pass`. Do not use these on a public server.
 
+### Open it on a phone
+
+1. Connect the phone and the computer to the same Wi-Fi.
+2. Start the server so other devices can reach it:
+
+   ```powershell
+   .venv\Scripts\python -m flask --app safebuddy run --host 0.0.0.0
+   ```
+
+3. Find the computer's address with `ipconfig` (the "IPv4 Address", for example `192.168.1.23`).
+4. On the phone, open `http://192.168.1.23:5000`.
+
+If the phone cannot connect, allow Python through Windows Firewall on private networks. Only do this on a trusted home or school network.
+
+Over plain `http://`, phones do not allow installing the app, the offline cache or picking contacts. Those need `https://`, or `localhost` on the same device. Everything else works.
+
 ## Features
 
 | | Feature | Create | View | Update | Delete |
