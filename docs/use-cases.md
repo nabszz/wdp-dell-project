@@ -50,7 +50,7 @@ This maps the prototype's five features to the team's individual use cases, whic
 
 ## E. Learning content
 
-**Use case:** [UC-04](use-cases/UC-04-scam-practice-mode.md) (Nabila) · **User:** Sam, then Alex
+**Use cases:** [UC-04](use-cases/UC-04-scam-practice-mode.md) (Nabila), [UC-05](use-cases/UC-05-scam-practice-topics.md) (Yu Heng) · **User:** Sam, then Alex
 
 1. Sam writes a short practice lesson with the answer and the reason.
 2. Alex sees it in the "Scam or Safe?" quiz, because Alex accepted Sam as a supporter.
