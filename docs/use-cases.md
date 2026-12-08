@@ -6,7 +6,7 @@ This maps the prototype's five features to the team's individual use cases, whic
 
 ## A. Safety checks
 
-**Use case:** [UC-03](use-cases/UC-03-pause-and-check.md) (Kellie) · **User:** Alex
+**Use cases:** [UC-01](use-cases/UC-01-check-unknown-caller.md) (Scott), [UC-03](use-cases/UC-03-pause-and-check.md) (Kellie) · **User:** Alex
 
 1. Alex gets a call from an unknown number and types it into "Check something".
 2. The phone checks it and shows ⏸️ "Be careful" with one next step.
@@ -50,10 +50,15 @@ This maps the prototype's five features to the team's individual use cases, whic
 
 ## E. Learning content
 
-**Use cases:** [UC-01](use-cases/UC-01-learn-and-practise.md) (Scott), [UC-04](use-cases/UC-04-scam-practice-mode.md) (Nabila), [UC-05](use-cases/UC-05-scam-practice-topics.md) (Yu Heng) · **User:** Sam, then Alex
+**Use case:** none yet · **User:** Sam, then Alex
 
 1. Sam writes a short practice lesson with the answer and the reason.
 2. Alex sees it in the "Scam or Safe?" quiz, because Alex accepted Sam as a supporter.
 3. Sam can search, edit or delete the lesson.
 
 **Rule:** PWIDs never see lessons from people they did not choose.
+
+## Use cases not yet in the prototype
+
+- **[UC-04 Money Mule and Account Safety Guard](use-cases/UC-04-money-mule-guard.md) (Nabila):** not built yet. It would add a home card, a yes/no check and "My guard records".
+- **[UC-05 Ask SafeBuddy AI chatbot](use-cases/UC-05-ai-chatbot.md) (Yu Heng):** the Helper tab already has the rule-based version, with quick-tap topics and private numbers hidden on the phone. The AI service and saved tips are not built yet.
