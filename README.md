@@ -59,7 +59,7 @@ Over plain `http://`, phones do not allow installing the app, the offline cache 
 | D | Profile and support level | Register | Profile | Name, Simple View, sharing | Delete account |
 | E | Learning content | New lesson | List, search | Edit | Delete |
 
-Use cases are in [docs/use-cases.md](docs/use-cases.md).
+Each team member's use case is in [docs/use-cases/](docs/use-cases/README.md). How the prototype's features map to them is in [docs/use-cases.md](docs/use-cases.md).
 
 Also included: first-run guide, 4 languages, read-aloud, 3 text sizes, a traffic-light result, a yes/no safety checklist, a scam helper, a practice quiz, search as you type, and a live notice for supporters.
 

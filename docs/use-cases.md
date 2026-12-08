@@ -1,12 +1,12 @@
-# Use cases
+# Prototype features and use cases
 
-One per core feature. Add the team member responsible for each.
+This maps the prototype's five features to the team's individual use cases, which are in [use-cases/](use-cases/README.md).
 
 **People (fictional):** Alex is a working adult with mild ID who uses a phone alone. Sam is Alex's sibling and a trusted supporter.
 
 ## A. Safety checks
 
-**Owner:** _to fill in_ · **User:** Alex
+**Use cases:** [UC-01](use-cases/UC-01-check-unknown-number.md) (Scott), [UC-03](use-cases/UC-03-pause-and-check.md) (Kellie) · **User:** Alex
 
 1. Alex gets a call from an unknown number and types it into "Check something".
 2. The phone checks it and shows ⏸️ "Be careful" with one next step.
@@ -29,7 +29,7 @@ One per core feature. Add the team member responsible for each.
 
 ## C. Help requests and alerts
 
-**Owner:** _to fill in_ · **User:** Alex, then Sam
+**Use case:** [UC-02](use-cases/UC-02-request-help.md) (Praga) · **User:** Alex, then Sam
 
 1. Alex holds the big button, or taps "Tap here instead".
 2. Alex sees the exact text that will be shared, picks Sam and confirms.
@@ -50,7 +50,7 @@ One per core feature. Add the team member responsible for each.
 
 ## E. Learning content
 
-**Owner:** _to fill in_ · **User:** Sam, then Alex
+**Use case:** [UC-04](use-cases/UC-04-scam-practice-mode.md) (Nabila) · **User:** Sam, then Alex
 
 1. Sam writes a short practice lesson with the answer and the reason.
 2. Alex sees it in the "Scam or Safe?" quiz, because Alex accepted Sam as a supporter.
