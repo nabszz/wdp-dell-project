@@ -25,7 +25,7 @@
 ## Trigger
 
 - The PWID taps "Practise" on the home screen, **or**
-- The PWID taps "Practise this kind of scam" after a Yellow or Red result in [UC-01 Check Unknown Number](UC-01-check-unknown-number.md) (Scott) or [UC-03 Pause & Check](UC-03-pause-and-check.md) (Kellie), **or**
+- The PWID taps "Practise this kind of scam" after a Yellow or Red result in UC-01 Check Unknown Number (Scott) or [UC-03 Pause & Check](UC-03-pause-and-check.md) (Kellie), **or**
 - The PWID taps an optional weekly practice reminder they turned on.
 
 ## Main Flow (Basic Path)

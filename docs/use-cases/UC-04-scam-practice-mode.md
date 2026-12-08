@@ -163,7 +163,7 @@
 
 ## Links to Other Use Cases
 
-- [UC-01 Check Unknown Number](UC-01-check-unknown-number.md) (Scott): the call scenarios rehearse the same checklist and traffic light.
+- UC-01 Check Unknown Number (Scott): the call scenarios rehearse the same checklist and traffic light.
 - [UC-02 Request Help from Trusted Supporter](UC-02-request-help.md) (Praga): practised safely in A2 with a pretend helper.
 - [UC-03 Pause & Check](UC-03-pause-and-check.md) (Kellie): the message and link scenarios rehearse the same warning signs; after a real check, UC-03 can offer practice.
 

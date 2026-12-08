@@ -21,7 +21,7 @@
 ## Trigger
 
 - The PWID taps the **"Get Help"** button on the home screen, **or**
-- The PWID taps **"Get Help"** after a red/yellow traffic-light warning (from [UC-01 Check Unknown Number](UC-01-check-unknown-number.md)).
+- The PWID taps **"Get Help"** after a red/yellow traffic-light warning (from UC-01 Check Unknown Number).
 
 ## Main Flow (Basic Path)
 

@@ -6,7 +6,7 @@ This maps the prototype's five features to the team's individual use cases, whic
 
 ## A. Safety checks
 
-**Use cases:** [UC-01](use-cases/UC-01-check-unknown-number.md) (Scott), [UC-03](use-cases/UC-03-pause-and-check.md) (Kellie) · **User:** Alex
+**Use case:** [UC-03](use-cases/UC-03-pause-and-check.md) (Kellie) · **User:** Alex
 
 1. Alex gets a call from an unknown number and types it into "Check something".
 2. The phone checks it and shows ⏸️ "Be careful" with one next step.
@@ -50,7 +50,7 @@ This maps the prototype's five features to the team's individual use cases, whic
 
 ## E. Learning content
 
-**Use cases:** [UC-04](use-cases/UC-04-scam-practice-mode.md) (Nabila), [UC-05](use-cases/UC-05-scam-practice-topics.md) (Yu Heng) · **User:** Sam, then Alex
+**Use cases:** [UC-01](use-cases/UC-01-learn-and-practise.md) (Scott), [UC-04](use-cases/UC-04-scam-practice-mode.md) (Nabila), [UC-05](use-cases/UC-05-scam-practice-topics.md) (Yu Heng) · **User:** Sam, then Alex
 
 1. Sam writes a short practice lesson with the answer and the reason.
 2. Alex sees it in the "Scam or Safe?" quiz, because Alex accepted Sam as a supporter.
