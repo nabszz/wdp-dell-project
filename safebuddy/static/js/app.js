@@ -11,7 +11,7 @@
 
   // ---------- State ----------
   const KEY = "safebuddy:v1";
-  const defaults = { onboarded: false, lang: "en", name: "", size: 1, autoRead: false, contacts: [] };
+  const defaults = { onboarded: false, lang: "en", name: "", size: 1, autoRead: false, contacts: [], practice: {} };
   let S = { ...defaults, ...load() };
   let route = S.onboarded ? "home" : "onboarding";
   let obStep = 0;
@@ -20,6 +20,7 @@
   let checkTab = "number";
   let help = null; // { category, picked, phase, id, status, seen }
   let quiz = null; // { i, score, answer: null | "scam" | "safe" }
+  let practice = null; // { view: "play" | "stars", topic, phase, risky, choice, stars }
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} setLangCookie(); }
@@ -153,7 +154,7 @@
   }
 
   // ---------- Router ----------
-  function go(r) { if (r === "home") help = null; route = r; render(); if (r === "home") loadAccount(); }
+  function go(r) { if (r === "home") help = null; if (r !== "learn") practice = null; route = r; render(); if (r === "home") loadAccount(); }
 
   let shownRoute = null;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -267,20 +268,37 @@
     const out = $("#checkResult");
     const r = checkTab === "number" ? Risk.number(value, S.contacts) : Risk[checkTab](value);
     if (!r) { out.innerHTML = `<p class="flash error" role="status">⚠️ ${esc(t("invalid"))}</p>`; return; }
+    showResult(r, checkTab, true);
+  }
+
+  // The light only ever goes up: checklist answers can raise it to red, never lower it.
+  function showResult(r, kind, first) {
+    const out = $("#checkResult");
     const head = t(r.key, { name: r.name }), tip = t(r.key + "Tip"), word = t("light_" + r.risk);
-    const category = checkTab === "number" ? "call" : checkTab, kind = checkTab;
+    const category = kind === "number" ? "call" : kind;
+    const signs = (r.signs || []).map((s) => `<li>${esc(t("sign_" + s))}</li>`).join("");
+    const raise = () => { if (r.risk !== "red") showResult({ ...r, risk: "red", key: "raised" }, kind); };
     out.innerHTML = `<div class="result ${r.risk}" role="status">
       <span class="light ${r.risk}">${LIGHT[r.risk]} ${esc(word)}</span>
       <div class="row"><b style="flex:1">${esc(head)}</b>${sayBtn(word + ". " + head + " " + tip)}</div>
-      <p>${esc(tip)}</p><p class="sub" style="margin:8px 0">📱 ${esc(t("onDevice"))}</p>
+      <p>${esc(tip)}</p>
+      ${signs ? `<div class="signs"><b>${esc(t("signsFound"))}</b><ul>${signs}</ul></div>` : ""}
+      ${kind === "number" && !S.contacts.length && r.risk !== "green" ? `<p class="note">👥 ${esc(t("noContacts"))} <button class="link-btn" data-go="people">${esc(t("addPerson"))}</button></p>` : ""}
+      <p class="sub" style="margin:8px 0">📱 ${esc(t("onDevice"))}</p>
       <div class="stack">
         ${r.risk === "green" ? "" : `<button class="btn" id="askHelp">${icon("users")} ${esc(t("askHelp"))}</button>`}
         <button class="btn ghost" id="checklist">❓ ${esc(t("checklist"))}</button>
+        ${kind === "number" ? "" : `<button class="btn ghost" id="official">🏛️ ${esc(t("official"))}</button>`}
+        ${r.risk === "green" ? "" : `<button class="btn ghost" id="practise">🎓 ${esc(t("pr_fromCheck"))}</button>`}
         <button class="btn ghost" id="saveCheck">${icon("plus")} ${esc(t("saveCheck"))}</button>
       </div></div>`;
     const ask = $("#askHelp", out);
     ask && ask.addEventListener("click", () => startHelp(category));
-    $("#checklist", out).addEventListener("click", () => checklist(category));
+    $("#checklist", out).addEventListener("click", () => checklist(category, 1, raise));
+    const off = $("#official", out);
+    off && off.addEventListener("click", officialWay);
+    const pr = $("#practise", out);
+    pr && pr.addEventListener("click", () => startPractice(CHECK_TOPIC[kind]));
     $("#saveCheck", out).addEventListener("click", async (e) => {
       if (!account.user) return toast(t("signInFirst"));
       const b = e.currentTarget;
@@ -289,10 +307,19 @@
       catch { b.disabled = false; toast(t("failed")); }
     });
     if (S.autoRead) speak(`${word}. ${head} ${tip}`);
+    if (!first) out.scrollIntoView({ block: "nearest" });
+  }
+
+  // UC-03 A4: three ways to check with the real company yourself.
+  function officialWay() {
+    const steps = ["off1", "off2", "off3"].map((k) => t(k));
+    openSheet(`<div class="title-row"><h2 style="flex:1">🏛️ ${esc(t("official"))}</h2>${sayBtn(t("official") + ". " + steps.join(" "))}</div>
+      <ol class="steps">${steps.map((s, i) => `<li><span aria-hidden="true">${["📱", "⌨️", "📞"][i]}</span>${esc(s)}</li>`).join("")}</ol>
+      <button class="btn" data-close>${esc(t("done"))}</button>`);
   }
 
   // Safety checklist: one yes/no question at a time. A "yes" stops straight away.
-  function checklist(category, n = 1) {
+  function checklist(category, n = 1, raise) {
     const end = n === 0 || n > 3;
     const text = n === 0 ? t("cl_red") : end ? t("cl_amber") : t("cl" + n);
     openSheet(`<div class="title-row"><h2 style="flex:1">${end ? (n === 0 ? "🛑" : "⏸️") : n + " / 3"} ${esc(text)}</h2>${sayBtn(text)}</div>
@@ -300,8 +327,8 @@
         ? `<button class="btn" id="clHelp">${esc(t("askHelp"))}</button><button class="btn ghost" data-close>${esc(t("done"))}</button>`
         : `<button class="btn ghost" id="clYes">${esc(t("yes"))}</button><button class="btn ghost" id="clNo">${esc(t("no"))}</button>`}</div>`, (sheet) => {
       if (end) return $("#clHelp", sheet).addEventListener("click", () => { closeSheet(); startHelp(category); });
-      $("#clYes", sheet).addEventListener("click", () => checklist(category, 0));
-      $("#clNo", sheet).addEventListener("click", () => checklist(category, n + 1));
+      $("#clYes", sheet).addEventListener("click", () => { raise && raise(); checklist(category, 0, raise); });
+      $("#clNo", sheet).addEventListener("click", () => checklist(category, n + 1, raise));
     });
   }
 
@@ -344,6 +371,7 @@
   // ---------- Ask for help: preview, choose who, confirm, then send ----------
   const SPOTS = [[20, 22], [80, 20], [9, 60], [91, 62], [32, 90], [70, 90]];
 
+  const NO_REPLY = 10 * 60 * 1000;
   function startHelp(category) { help = { category, picked: null, phase: "preview" }; go("alert"); }
 
   // Signed in with sharing on: tell supporters in the app. Otherwise: text safe people saved on this phone.
@@ -362,12 +390,12 @@
     const preview = help.phase === "preview";
     const shared = mode === "sms" ? t("smsBody") : t("share_" + help.category, { name });
     const status = { sending: t("sending"), failed: t("sendFail"), sms: t("smsOpened") }[help.phase]
-      || (help.phase === "sent" ? (help.status === "sent" ? t(help.seen ? "st_seen" : "st_sent") : t("st_" + help.status)) : "");
+      || (help.phase === "sent" ? (help.status === "sent" ? t(Date.now() - help.sentAt >= NO_REPLY ? "noReply" : help.seen ? "st_seen" : "st_sent") : t("st_" + help.status)) : "");
     const sub = !preview ? status : people.length ? t("chooseWho") : t(mode === "off" ? "sharingOff" : "nobody");
     el.innerHTML = `
       <div class="alert">
         <div class="top">
-          <button class="icon-btn back" data-go="home" aria-label="${esc(t("back"))}">${icon("back")}</button>
+          <button class="icon-btn back" id="alertBack" aria-label="${esc(t("back"))}">${icon("back")}</button>
           ${sayBtn(t("rule") + " " + sub)}
         </div>
         <h1>${esc(t("alertTitle"))}</h1>
@@ -396,6 +424,7 @@
       help.picked.has(id) ? help.picked.delete(id) : help.picked.add(id);
       render();
     }));
+    $("#alertBack", el).addEventListener("click", () => { const quiet = help.phase === "preview"; go("home"); if (quiet) toast(t("notSent")); });
     const send = $("#sendHelp", el);
     send && send.addEventListener("click", () => sendHelp(mode, people));
     $("#imOk", el).addEventListener("click", async () => {
@@ -420,8 +449,10 @@
     show("sending");
     try {
       const r = await post("/api/alerts", { category: mine.category, request: "call_me", supporters: chosen.map((c) => c.id) });
-      Object.assign(mine, { id: r.id, status: "sent", seen: false });
+      Object.assign(mine, { id: r.id, status: "sent", seen: false, sentAt: Date.now() });
       show("sent");
+      // UC-02 E3: if nobody picks it up, point to the hotline.
+      setTimeout(() => { if (help === mine && route === "alert" && mine.status === "sent" && !$("#modal-root").innerHTML) render(); }, NO_REPLY);
       pollHelp(mine);
     } catch { show("failed"); }
   }
@@ -610,6 +641,7 @@
   const QUIZ = [["q1", "scam", "👮"], ["q2", "safe", "👩"], ["q3", "scam", "🎁"], ["q4", "scam", "🙊"], ["q5", "safe", "👩‍🏫"], ["q6", "scam", "📦"]];
 
   function viewLearn(el) {
+    if (practice) return viewPractice(el);
     if (quiz) return viewQuiz(el);
     el.innerHTML = `
       <div class="title-row"><h1>${esc(t("learn_title"))}</h1>${sayBtn(t("learn_title"))}</div>
@@ -628,6 +660,13 @@
           </div>`).join("")}
       </div>
 
+      <div class="section-h"><h2>🎓 ${esc(t("pr_title"))}</h2>${sayBtn(t("pr_title") + ". " + t("pr_sub"))}</div>
+      <p class="sub">${esc(t("pr_sub"))}</p>
+      <div class="topic-grid">
+        ${PRACTICE.map(([k, e]) => `<button class="topic" data-practice="${k}"><span class="emoji" aria-hidden="true">${e}</span><span>${esc(t("pt_" + k))}</span><span class="stars">${stars((S.practice || {})[k] || 0)}</span></button>`).join("")}
+        <button class="topic stars-tile" id="myStars"><span class="emoji" aria-hidden="true">⭐</span><span>${esc(t("pr_stars"))}</span></button>
+      </div>
+
       <div class="card practice-card">
         <span class="emoji" aria-hidden="true">🎯</span>
         <div class="title-row" style="justify-content:center"><h2>${esc(t("practice"))}</h2>${sayBtn(t("practice_sub"))}</div>
@@ -635,6 +674,8 @@
         <button class="btn coral" id="startQuiz">${esc(t("practiceStart"))} ${icon("arrow")}</button>
       </div>`;
     $("#startQuiz", el).addEventListener("click", () => { quiz = { i: 0, score: 0, answer: null }; render(); });
+    el.querySelectorAll("[data-practice]").forEach((b) => b.addEventListener("click", () => startPractice(b.dataset.practice)));
+    $("#myStars", el).addEventListener("click", () => { practice = { view: "stars" }; render(); });
     return t("learn_title");
   }
 
@@ -693,6 +734,101 @@
     const nx = $("#nextQ", el);
     nx && nx.addEventListener("click", () => { quiz.i++; quiz.answer = null; render(); });
     return a ? null : question;
+  }
+
+  // ---------- Scam Practice Mode (UC-04 / UC-05) ----------
+  // Pretend scenarios only: fictional senders, .example sites, fictional number ranges.
+  // Nothing here sends, calls or saves to the server. Stars stay on this phone.
+  const PRACTICE = [["gaming", "🎮", "message"], ["job", "💼", "message"], ["bank", "🏦", "call"], ["love", "💌", "message"], ["gov", "👮", "call"]];
+  const CHECK_TOPIC = { number: "gov", message: "bank", link: "gaming" };
+  const stars = (n) => "⭐".repeat(n) + "☆".repeat(3 - n);
+
+  function startPractice(topic) { practice = { view: "play", topic, phase: "ask", risky: false }; route === "learn" ? render() : go("learn"); }
+
+  function viewPractice(el) {
+    const done = S.practice || {};
+    if (practice.view === "stars") {
+      const known = PRACTICE.filter(([k]) => done[k]);
+      el.innerHTML = `
+        <div class="row" style="margin-bottom:10px">
+          <button class="icon-btn" id="prBack" aria-label="${esc(t("back"))}">${icon("back")}</button>
+          <div class="title-row" style="flex:1"><h1>${esc(t("pr_stars"))}</h1>${sayBtn(t("pr_stars"))}</div>
+        </div>
+        <div class="stack">${PRACTICE.map(([k, e]) => `
+          <div class="card row"><span class="emoji-sm" aria-hidden="true">${e}</span><b style="flex:1">${esc(t("pt_" + k))}</b><span class="stars" aria-label="${done[k] || 0} / 3">${stars(done[k] || 0)}</span></div>`).join("")}
+        </div>
+        <div class="section-h"><h2>${esc(t("pr_tricks"))}</h2>${sayBtn(t("pr_tricks") + ". " + known.map(([k]) => t("ps_" + k + "_tip")).join(" "))}</div>
+        ${known.length ? `<div class="stack">${known.map(([k]) => `<div class="trick">💡 <span>${esc(t("ps_" + k + "_tip"))}</span>${sayBtn(t("ps_" + k + "_tip"))}</div>`).join("")}</div>`
+          : `<div class="empty"><span class="emoji">⭐</span>${esc(t("pr_none"))}</div>`}
+        <p class="sub" style="margin:14px 0">📱 ${esc(t("pr_onDevice"))}</p>
+        ${known.length ? `<button class="btn ghost" id="prReset">${esc(t("pr_reset"))}</button>` : ""}`;
+      $("#prBack", el).addEventListener("click", () => { practice = null; render(); });
+      const reset = $("#prReset", el);
+      reset && reset.addEventListener("click", () => openSheet(`
+        <div class="title-row"><h2 style="flex:1">${esc(t("pr_resetQ"))}</h2>${sayBtn(t("pr_resetQ"))}</div>
+        <div class="stack" style="margin-top:14px"><button class="btn danger" id="prResetYes">${esc(t("yes"))}</button><button class="btn ghost" data-close>${esc(t("no"))}</button></div>`,
+        (sheet) => $("#prResetYes", sheet).addEventListener("click", () => { S.practice = {}; save(); closeSheet(); render(); })));
+      return t("pr_stars");
+    }
+
+    const [k, e, kind] = PRACTICE.find(([key]) => key === practice.topic) || PRACTICE[0];
+    const from = t("ps_" + k + "_from"), says = t("ps_" + k + "_say"), why = t("ps_" + k + "_why"), tip = t("ps_" + k + "_tip");
+    const simple = document.documentElement.hasAttribute("data-simple");
+    // Errorless learning: after a risky pick, only safe choices are offered.
+    const choices = practice.risky || simple ? ["stop", "help"] : ["do", "stop", "help"];
+    const p = practice;
+    let body = "", read = "";
+    if (p.phase === "done") {
+      const head = p.choice === "help" ? t("pr_helpGood") : t("pr_great");
+      body = `
+        <div class="result green" role="status">
+          <span class="light green">✅ ${esc(head)}</span>
+          <p><b>${esc(t("pr_clue"))}:</b> ${esc(why)}</p>
+          <div class="trick">💡 <span><b>${esc(t("pr_remember"))}:</b> ${esc(tip)}</span>${sayBtn(tip)}</div>
+          <p class="stars big-stars" aria-label="${p.stars} / 3">${stars(p.stars)}</p>
+          <p style="text-align:center"><b>${esc(t("pr_doneMsg"))}</b></p>
+        </div>
+        <div class="stack" style="margin-top:14px">
+          <button class="btn" id="prAnother">${esc(t("pr_another"))}</button>
+          <button class="btn ghost" data-go="home">${esc(t("nav_home"))}</button>
+        </div>`;
+      read = `${head} ${why} ${t("pr_remember")}: ${tip}`;
+    } else {
+      body = `
+        ${p.risky ? `<div class="result amber" role="status"><b>🤔 ${esc(t("pr_pause"))}</b><p><b>${esc(t("pr_clue"))}:</b> ${esc(why)}</p></div>` : ""}
+        <div class="title-row" style="margin:14px 0 8px"><h2 style="flex:1">${esc(t("pr_ask"))}</h2>${sayBtn(t("pr_ask"))}</div>
+        <div class="stack">${choices.map((c) => `
+          <button class="btn ${c === "do" ? "ghost" : c === "help" ? "coral" : ""}" data-pchoice="${c}">${{ do: "📲", stop: "✋", help: "🙋" }[c]} ${esc(t("ch_" + c))}</button>`).join("")}
+        </div>`;
+      read = p.risky ? `${t("pr_pause")} ${why}` : `${from}. ${says} ${t("pr_ask")}`;
+    }
+    el.innerHTML = `
+      <div class="row" style="margin-bottom:8px">
+        <button class="icon-btn" id="prBack" aria-label="${esc(t("back"))}">${icon("back")}</button>
+        <span class="spacer"></span><span class="chip">${e} ${esc(t("pt_" + k))}</span>
+      </div>
+      <div class="pr-banner" role="note">🎓 ${esc(t("pr_banner"))}</div>
+      <div class="fake ${kind}">
+        ${kind === "call" ? `<div class="fake-top">📞 ${esc(t("pr_incoming"))}</div>` : `<div class="fake-top">💬 ${esc(t("tab_message"))}</div>`}
+        <div class="fake-from">${esc(from)}</div>
+        <div class="fake-say">${esc(says)}</div>
+        ${sayBtn(from + ". " + says)}
+      </div>
+      ${body}`;
+    $("#prBack", el).addEventListener("click", () => { practice = null; render(); });
+    el.querySelectorAll("[data-pchoice]").forEach((b) => b.addEventListener("click", () => {
+      const c = b.dataset.pchoice;
+      if (c === "do") { p.risky = true; return render(); }
+      // Three stars for a safe first choice, two if it took a second look. Never fewer.
+      Object.assign(p, { phase: "done", choice: c, stars: p.risky ? 2 : 3 });
+      S.practice = { ...(S.practice || {}), [k]: Math.max((S.practice || {})[k] || 0, p.stars) };
+      save();
+      navigator.vibrate && navigator.vibrate(60);
+      render();
+    }));
+    const another = $("#prAnother", el);
+    another && another.addEventListener("click", () => { practice = null; render(); });
+    return read;
   }
 
   // ---------- Me / settings ----------

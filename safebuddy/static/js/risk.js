@@ -43,10 +43,19 @@
   }
 
   const SCAM_WORDS = /otp|password|\bpin\b|singpass|transfer|\bpay\b|money|prize|winner|\bwon\b|urgent|immediately|click|https?:|www\.|密码|验证码|转账|付款|中奖|马上|点击|kata laluan|bayar|wang|hadiah|segera|klik|கடவுச்சொல்|பணம்|பரிசு|உடனே|கிளிக்/i;
+  // Which warning signs a message shows, so the result can name them in plain words.
+  const SIGNS = {
+    money: /transfer|\bpay\b|money|\$\d|转账|付款|钱|bayar|wang|பணம்/i,
+    otp: /otp|password|\bpin\b|singpass|密码|验证码|kata laluan|கடவுச்சொல்/i,
+    rush: /urgent|immediately|right now|today only|马上|立即|segera|உடனே/i,
+    prize: /prize|winner|\bwon\b|中奖|hadiah|பரிசு/i,
+    link: /https?:|www\.|click|点击|klik|கிளிக்/i,
+  };
   function message(value) {
     if (!value.trim()) return null;
-    const bad = SCAM_WORDS.test(value);
-    return { risk: bad ? "red" : "amber", key: bad ? "msg_red" : "msg_amber", masked: "••••" };
+    const signs = Object.keys(SIGNS).filter((k) => SIGNS[k].test(value));
+    const bad = signs.length > 0 || SCAM_WORDS.test(value);
+    return { risk: bad ? "red" : "amber", key: bad ? "msg_red" : "msg_amber", masked: "••••", signs };
   }
 
   // Hide NRIC and long numbers before a chat message is kept or shown.

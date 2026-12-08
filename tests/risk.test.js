@@ -31,6 +31,8 @@ test("messages", () => {
   for (const m of ["Tell me the OTP", "You won $1000", "Click https://a.com", "请告诉我验证码", "Beri kata laluan", "பணம் அனுப்பு"]) assert.equal(Risk.message(m).risk, "red", m);
   assert.equal(Risk.message("See you at 5").risk, "amber");
   assert.equal(Risk.message("  "), null);
+  assert.deepEqual(Risk.message("URGENT: pay $50 and tell me your OTP").signs, ["money", "otp", "rush"]);
+  assert.deepEqual(Risk.message("See you at 5").signs, []);
 });
 test("private numbers are hidden in chat", () => {
   assert.equal(Risk.redact("my NRIC is S1234567D"), "my NRIC is ••••");
