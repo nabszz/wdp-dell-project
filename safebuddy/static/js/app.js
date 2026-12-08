@@ -16,11 +16,17 @@
   let route = S.onboarded ? "home" : "onboarding";
   let obStep = 0;
   let chatLog = [];
-  let account = { user: null, supporters: [], lessons: [], csrf: "" };
+  let account = { user: null, supporters: [], lessons: [], csrf: "", admin: false };
   let checkTab = "number";
   let help = null; // { category, picked, phase, id, status, seen }
   let quiz = null; // { i, score, answer: null | "scam" | "safe" }
-  let practice = null; // { view: "play" | "stars", topic, phase, risky, choice, stars }
+  let practice = null;
+  // Phone or website layout. Wide screens get the website layout; only the admin can force one.
+  const wide = matchMedia("(min-width: 900px)");
+  const forced = document.documentElement.dataset.force;
+  if (forced) { if (forced === "auto") delete S.view; else S.view = forced; save(); }
+  const applyView = () => { document.documentElement.dataset.view = S.view || (wide.matches ? "web" : "phone"); };
+  wide.addEventListener("change", () => render()); // { view: "play" | "stars", topic, phase, risky, choice, stars }
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} setLangCookie(); }
@@ -76,6 +82,8 @@
       const changed = text !== lastAccount;
       lastAccount = text;
       account = JSON.parse(text);
+      if (!account.admin && S.view) { delete S.view; save(); applyView(); }
+      viewSwitch();
       const simple = !!account.user && account.user.support_level === "simple";
       document.documentElement.toggleAttribute("data-simple", simple);
       if (["home", "me"].includes(route) && !$("#modal-root").innerHTML && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName) && !$("#checkResult")?.innerHTML && changed) render();
@@ -161,6 +169,7 @@
   function render() {
     document.documentElement.lang = S.lang;
     document.documentElement.dataset.size = S.size;
+    applyView();
     const screen = $("#screen");
     const moved = route !== shownRoute;
     const top = screen.scrollTop;
@@ -856,7 +865,7 @@
           <button class="toggle" role="switch" id="autoRead" aria-checked="${S.autoRead}" aria-label="${esc(t("autoRead"))}"></button>
         </div>
         <div class="card stack"><h2 style="font-size:1.1em">🔒 ${esc(t("account"))}</h2>
-          ${account.user
+          ${account.admin ? `<a class="btn" href="/admin">🛠️ Admin</a>` : account.user
             ? [["checks", "m_checks"], ["supporters", "m_supporters"], ["alerts", "m_alerts"], ["profile", "m_profile"]].map(([u, k]) => `<a class="btn ghost" href="/${u}">${esc(t(k))}</a>`).join("")
             : `<a class="btn" href="/login">${esc(t("signIn"))}</a>`}
         </div>
@@ -936,6 +945,7 @@
     if (!el) return;
     const d = el.dataset;
     if (d.say != null) return speak(d.say, el);
+    if (d.viewSet) { S.view = d.viewSet; save(); viewSwitch(); return render(); }
     if ("close" in d && el.closest(".sheet")) { closeSheet(); if (d.hear) speak(d.hear); return; }
     if (d.go === "alert") return startHelp("call");
     if (d.go) return go(d.go);
@@ -957,6 +967,15 @@
       return render();
     }
   });
+
+  // Admin only: switch between the phone and website layouts.
+  function viewSwitch() {
+    let bar = $("#viewSwitch");
+    if (!account.admin) { bar && bar.remove(); return; }
+    if (!bar) { bar = document.createElement("div"); bar.id = "viewSwitch"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "View"); document.body.append(bar); }
+    const now = S.view || (wide.matches ? "web" : "phone");
+    bar.innerHTML = [["phone", "📱 Phone"], ["web", "🖥️ Website"]].map(([v, l]) => `<button data-view-set="${v}" aria-pressed="${now === v}">${l}</button>`).join("") + `<a href="/admin">Admin</a>`;
+  }
 
   setLangCookie();
   render();

@@ -2,7 +2,7 @@
   "name": "SafeBuddy",
   "short_name": "SafeBuddy",
   "description": "Stop scam calls: check who is calling, alert safe people, and learn scam signs in easy-read for persons with intellectual disability.",
-  "start_url": "/",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

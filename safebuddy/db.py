@@ -19,4 +19,24 @@ def close_db(_error=None):
 
 
 def init_db():
-    get_db().executescript((Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
+    db = get_db()
+    db.executescript((Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
+    _allow_admin_role(db)
+
+
+def _allow_admin_role(db):
+    """Databases made before the admin role have an older CHECK on users.role. Rebuild that one table."""
+    sql = db.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'").fetchone()[0]
+    if "'admin'" in sql:
+        return
+    db.commit()
+    db.execute("PRAGMA foreign_keys = OFF")
+    try:
+        with db:
+            db.execute(sql.replace("CREATE TABLE users", "CREATE TABLE users_new", 1)
+                       .replace("'pwid','supporter')", "'pwid','supporter','admin')", 1))
+            db.execute("INSERT INTO users_new SELECT * FROM users")
+            db.execute("DROP TABLE users")
+            db.execute("ALTER TABLE users_new RENAME TO users")
+    finally:
+        db.execute("PRAGMA foreign_keys = ON")

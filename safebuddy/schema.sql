@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
   display_name TEXT NOT NULL,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('pwid','supporter')),
+  role TEXT NOT NULL CHECK (role IN ('pwid','supporter','admin')),
   support_level TEXT NOT NULL DEFAULT 'standard' CHECK (support_level IN ('simple','standard')),
   sharing TEXT NOT NULL DEFAULT 'on' CHECK (sharing IN ('on','paused','off'))
 );

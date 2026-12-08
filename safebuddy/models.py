@@ -68,6 +68,13 @@ class User:
             raise v.ValidationError("err_taken") from None
         return cls.get(cur.lastrowid)
 
+    @classmethod
+    def ensure(cls, username, display_name, password, role):
+        """Add a fixed demo account if it is missing. Used for the pitch demo only."""
+        if not one("SELECT id FROM users WHERE username = ?", username):
+            run("INSERT INTO users (username, display_name, password_hash, role) VALUES (?,?,?,?)",
+                username, display_name, generate_password_hash(password), role)
+
     def check(self, password):
         return check_password_hash(self._hash, password or "")
 

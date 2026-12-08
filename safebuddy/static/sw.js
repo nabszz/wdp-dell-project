@@ -1,7 +1,7 @@
 // Offline cache so the app still opens without internet.
 // Only the app shell and static files are cached. Account pages and /api are never cached.
-const CACHE = "safebuddy-v5";
-const ASSETS = ["/", "/static/css/styles.css", "/static/js/i18n.js", "/static/js/i18n-extra.js", "/static/js/risk.js",
+const CACHE = "safebuddy-v6";
+const ASSETS = ["/app", "/static/css/styles.css", "/static/js/i18n.js", "/static/js/i18n-extra.js", "/static/js/risk.js",
   "/static/js/app.js", "/static/icons/icon.svg", "/static/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
@@ -21,7 +21,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(url.pathname, copy)); }
+        if (res.ok && !res.redirected) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(url.pathname, copy)); }
         return res;
       })
       .catch(() => caches.match(url.pathname))

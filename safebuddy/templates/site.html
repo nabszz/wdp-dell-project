@@ -1,0 +1,249 @@
+{% macro chart(c, title, unit, fmt) %}
+<figure class="chart">
+  <figcaption><b>{{ title }}</b></figcaption>
+  <svg viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" aria-label="{{ title }}">
+    {% for tk in c.ticks %}
+    <line x1="{{ c.left }}" x2="{{ c.w - 16 }}" y1="{{ tk.y }}" y2="{{ tk.y }}" class="grid{{ ' base' if loop.first }}" />
+    <text x="{{ c.left - 8 }}" y="{{ tk.y + 4 }}" class="axis" text-anchor="end">{{ fmt(tk.value) }}</text>
+    {% endfor %}
+    {% for b in c.bars %}
+    <g class="bar" tabindex="0">
+      <title>{{ b.year }}: {{ fmt(b.value) }} {{ unit }}</title>
+      <rect class="hit" x="{{ b.cx - 30 }}" y="16" width="60" height="{{ c.base - 16 }}" />
+      <path d="M{{ b.x }},{{ c.base }} V{{ b.y + 4 }} Q{{ b.x }},{{ b.y }} {{ b.x + 4 }},{{ b.y }} H{{ b.x + b.w - 4 }} Q{{ b.x + b.w }},{{ b.y }} {{ b.x + b.w }},{{ b.y + 4 }} V{{ c.base }} Z" />
+      {% if b.year in c.label %}<text x="{{ b.cx }}" y="{{ b.y - 8 }}" class="val" text-anchor="middle">{{ fmt(b.value) }}</text>{% endif %}
+      <text x="{{ b.cx }}" y="{{ c.base + 20 }}" class="axis" text-anchor="middle">{{ b.year }}</text>
+    </g>
+    {% endfor %}
+  </svg>
+</figure>
+{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="SafeBuddy helps persons with intellectual disability pause, check and get help before a scam call causes harm." />
+  <meta name="theme-color" content="#00A5E3" />
+  <title>SafeBuddy · Stop scam calls before harm happens</title>
+  <link rel="icon" href="{{ url_for('static', filename='icons/icon.svg') }}" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sen:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="topbar">
+    <span>📞 Scam worry? Call ScamShield <a href="tel:1799">1799</a></span>
+    <span class="tb-right"><a href="#partners">Partners</a><a href="#data">Data</a><a href="https://github.com/nabszz/wdp-dell-project">GitHub</a></span>
+  </div>
+  <header class="nav">
+    <a class="brand" href="{{ url_for('site') }}"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="" width="32" height="32" /> SafeBuddy</a>
+    <nav aria-label="Website">
+      <a href="#helps">How it helps</a>
+      <a href="#data">Data</a>
+      <a href="#values">Values</a>
+      <a href="#partners">Partners</a>
+      {% if user %}
+      <a class="btn small" href="{{ url_for('admin' if user.role == 'admin' else 'home') }}">Open SafeBuddy</a>
+      {% else %}
+      <a href="{{ url_for('login') }}">Sign in</a>
+      <a class="btn small" href="{{ url_for('register_account') }}">Sign up</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">For persons with intellectual disability and the people they trust</p>
+        <h1>Stop scam calls <span>before harm happens.</span></h1>
+        <p class="lead">SafeBuddy helps you pause, check who is calling and ask someone you trust, in easy words, with pictures and read-aloud. You stay in charge.</p>
+        <div class="cta">
+          <a class="btn" href="{{ url_for('home') }}">Try SafeBuddy</a>
+          <a class="btn ghost" href="{{ url_for('register_account') }}">Create an account</a>
+        </div>
+        <p class="fine">Works on phones and computers. English, 中文, Bahasa Melayu and தமிழ்.</p>
+      </div>
+      <div class="mock" aria-hidden="true">
+        <div class="mock-phone">
+          <p class="m-hi">Hi, Alex</p>
+          <p class="m-big">Scam call?</p>
+          <p class="m-sub">Not sure? Get <b>help</b>.</p>
+          <div class="m-sos"><span>📵</span></div>
+          <div class="m-rule">✋ Stop. Hang up. Ask a safe person.</div>
+          <div class="m-result"><span class="m-light">🛑 Stop</span><b>This call is from overseas.</b><span>Do not send money. Ask a safe person.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="problem-h">
+      <h2 id="problem-h">The problem</h2>
+      <div class="cards three">
+        <article class="card"><span class="ico">🎭</span><h3>Scams look real now</h3><p>Fake voices, fake websites and fake officers are hard for anyone to spot.</p></article>
+        <article class="card"><span class="ico">🧩</span><h3>Some people are at higher risk</h3><p>Persons with intellectual disability may trust callers, feel rushed, or find warnings hard to read.</p></article>
+        <article class="card"><span class="ico">🔎</span><h3>Tools expect you to spot danger</h3><p>Most anti-scam tools wait for the user to notice the scam first. SafeBuddy steps in at the risky moment.</p></article>
+      </div>
+    </section>
+
+    <section id="helps" aria-labelledby="helps-h">
+      <h2 id="helps-h">How SafeBuddy helps</h2>
+      <ol class="steps">
+        <li><span class="num">1</span><div><h3>✋ Pause</h3><p>One rule everywhere: <b>Stop. Hang up. Ask a safe person.</b> A big help button needs a 3-second hold, so nothing is sent by accident.</p></div></li>
+        <li><span class="num">2</span><div><h3>🚦 Check</h3><p>Type a number, message or link. The phone checks it, without uploading it, and shows a traffic light with one plain sentence and three yes/no questions.</p></div></li>
+        <li><span class="num">3</span><div><h3>🤝 Get help</h3><p>Choose who to tell. You see exactly what they will see, then confirm. ScamShield 1799 is always one tap away.</p></div></li>
+      </ol>
+      <div class="cards five">
+        <article class="card need"><span class="tag">BN1</span><h3>Friction at risky moments</h3><p>A pause and yes/no check before you answer, click, share or pay.</p></article>
+        <article class="card need"><span class="tag">BN2</span><h3>Simple, kind messages</h3><p>Colour, icon and short words, read aloud in 4 languages. Never blaming.</p></article>
+        <article class="card need"><span class="tag">BN3</span><h3>Easy, consented help</h3><p>One tap to people you chose, with a confirm step.</p></article>
+        <article class="card need"><span class="tag">BN4</span><h3>Privacy and choice</h3><p>Checks stay on the phone. Alerts share the minimum. You can pause sharing anytime.</p></article>
+        <article class="card need"><span class="tag">BN5</span><h3>Different support levels</h3><p>Bigger text, Simple View, a first-time guide and practice at your own pace.</p></article>
+      </div>
+    </section>
+
+    <section id="data" class="band" aria-labelledby="data-h">
+      <h2 id="data-h">What the data says</h2>
+      <p class="lead small">Public figures from the Singapore Police Force and the Ministry of Home Affairs.</p>
+      <div class="stats">
+        <div class="stat"><b>S$1.1 billion</b><span>lost to scams in Singapore in 2024</span></div>
+        <div class="stat"><b>51,501</b><span>scam cases reported in 2024, more than 3× the 2020 count</span></div>
+        <div class="stat"><b>3×</b><span>more fake government official cases, Jan–Jun 2025 vs 2024 (589 → 1,762)</span></div>
+        <div class="stat"><b>70.8%</b><span>of 2024 losses came from just 3.3% of cases, each S$100,000 or more</span></div>
+      </div>
+      <div class="charts">
+        {{ chart(losses, "Money lost to scams per year (S$)", "lost", money) }}
+        {{ chart(cases, "Scam cases reported per year", "cases", count) }}
+      </div>
+      <details class="table">
+        <summary>Show the data as a table</summary>
+        <table>
+          <thead><tr><th scope="col">Year</th><th scope="col">Scam cases</th><th scope="col">Money lost (S$ million)</th><th scope="col">Note</th></tr></thead>
+          <tbody>
+            {% for r in data %}
+            <tr><th scope="row">{{ r.year }}</th><td>{{ '{:,}'.format(r.cases) if r.cases else '—' }}</td><td>{{ '{:,.1f}'.format(r.losses) }}</td><td>{{ r.note }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </details>
+      <div class="cards three">
+        <article class="card"><span class="ico">👮</span><h3>Fake officials call</h3><p>Government official impersonation cost about S$126.5 million in Jan–Jun 2025. These scams usually start with a phone call, which is where SafeBuddy steps in.</p></article>
+        <article class="card"><span class="ico">🏦</span><h3>People are used as money mules</h3><p>In one two-week operation in December 2024, police investigated 189 scammers and money mules aged 16 to 66, linked to more than 1,000 cases.</p></article>
+        <article class="card"><span class="ico">❓</span><h3>No data on PWIDs yet</h3><p>There is no public count of scams against persons with intellectual disability. SafeBuddy's opt-in, anonymous totals could help MINDS see the problem.</p></article>
+      </div>
+      <p class="fine">Download the data set: <a href="{{ url_for('static', filename='data/sg-scams.csv') }}" download>sg-scams.csv</a> · <a href="https://github.com/nabszz/wdp-dell-project/blob/main/safebuddy/static/data/README.md">sources and notes</a>. 2025 losses are from the 2025 brief; a scam-only case count for 2025 was not used, so the cases chart stops at 2024.</p>
+    </section>
+
+    <section aria-labelledby="privacy-h">
+      <h2 id="privacy-h">Privacy you can see</h2>
+      <ul class="ticks">
+        <li><b>Checked on your phone.</b> Numbers, messages and links are not uploaded.</li>
+        <li><b>No secret recording.</b> Nothing is saved unless you tap Save, and then only the last 2 digits.</li>
+        <li><b>Short alerts.</b> Supporters see "Alex paused on a call and asked for help", never your messages.</li>
+        <li><b>Your choice.</b> You pick your supporters and can pause or remove them anytime.</li>
+        <li><b>No location tracking.</b></li>
+        <li><b>Made-up names only</b> in demos and testing.</li>
+      </ul>
+    </section>
+
+    <section id="values" class="band" aria-labelledby="values-h">
+      <h2 id="values-h">Built around MINDS values</h2>
+      <p class="lead small">MINDS works to advance the development, well-being and aspirations of persons with intellectual disability, and their inclusion in society. SafeBuddy follows its core values (<a href="https://www.minds.org.sg/who-we-are/about-us/">MINDS About Us</a>).</p>
+      <div class="cards three">
+        <article class="card"><span class="ico">🤝</span><h3>Respect</h3><p>The person decides who helps and what is shared. Messages never blame or talk down. Independence comes first, with support when wanted.</p></article>
+        <article class="card"><span class="ico">🛡️</span><h3>Integrity</h3><p>Honest about what the app can and cannot know: it never calls an unknown number "safe". No hidden tracking, no selling data, demo data only.</p></article>
+        <article class="card"><span class="ico">⭐</span><h3>Professionalism</h3><p>Based on official police data and MINDS' easy-read style. Accessible colours, large targets, read-aloud and automated tests.</p></article>
+      </div>
+    </section>
+
+    <section aria-labelledby="team-h">
+      <h2 id="team-h">The team and use cases</h2>
+      <ul class="team">
+        <li><b>Scott</b> Check an unknown caller</li>
+        <li><b>Praga</b> Ask a trusted supporter for help</li>
+        <li><b>Kellie</b> Pause &amp; check a message or link</li>
+        <li><b>Nabila</b> Money mule and account safety guard</li>
+        <li><b>Yu Heng</b> Ask SafeBuddy AI helper</li>
+      </ul>
+      <p class="fine"><a href="https://github.com/nabszz/wdp-dell-project/tree/main/docs/use-cases">Read the use cases on GitHub</a></p>
+    </section>
+
+    <section id="partners" aria-labelledby="partners-h">
+      <h2 id="partners-h">Our partners</h2>
+      <p class="lead small">SafeBuddy is a student project. These organisations shaped the brief, or provide the official help that SafeBuddy points people to.</p>
+      <div class="cards partners">
+        <a class="card partner" href="https://www.minds.org.sg/" rel="noopener">
+          <span class="p-kind">Community partner</span>
+          <h3>MINDS</h3>
+          <p>Serving persons with intellectual disability in Singapore since 1962. SafeBuddy follows MINDS' easy-read style, colours and values.</p>
+          <span class="p-go">Visit minds.org.sg →</span>
+        </a>
+        <a class="card partner" href="https://www.dell.com/" rel="noopener">
+          <span class="p-kind">Industry partner</span>
+          <h3>Dell Technologies</h3>
+          <p>Set the challenge: use technology to protect people who are most at risk from scams.</p>
+          <span class="p-go">Visit dell.com →</span>
+        </a>
+        <a class="card partner" href="https://www.scamshield.gov.sg/" rel="noopener">
+          <span class="p-kind">Official help</span>
+          <h3>ScamShield</h3>
+          <p>Singapore's anti-scam helpline 1799 and advice. SafeBuddy sends people here when they are unsure.</p>
+          <span class="p-go">Visit scamshield.gov.sg →</span>
+        </a>
+        <a class="card partner" href="https://www.police.gov.sg/" rel="noopener">
+          <span class="p-kind">Data source</span>
+          <h3>Singapore Police Force</h3>
+          <p>The scam figures on this page come from SPF's public scam and cybercrime briefs.</p>
+          <span class="p-go">Visit police.gov.sg →</span>
+        </a>
+      </div>
+      <p class="fine">Partners are listed for context. This is not an official service of any of them.</p>
+    </section>
+
+    <section class="cta-band">
+      <h2>Ready to try it?</h2>
+      <div class="cta">
+        <a class="btn white" href="{{ url_for('home') }}">Try SafeBuddy</a>
+        <a class="btn outline" href="{{ url_for('register_account') }}">Create an account</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="f-cols">
+      <div>
+        <p class="f-brand"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="" width="28" height="28" /> SafeBuddy</p>
+        <p>Pause. Check. Get help. Scam safety for persons with intellectual disability.</p>
+      </div>
+      <div>
+        <h3>Get help now</h3>
+        <ul>
+          <li>ScamShield <a href="tel:1799">1799</a></li>
+          <li>Police hotline <a href="tel:18002550000">1800 255 0000</a></li>
+          <li>Emergency <a href="tel:999">999</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>SafeBuddy</h3>
+        <ul>
+          <li><a href="#helps">How it helps</a></li>
+          <li><a href="#data">Data</a></li>
+          <li><a href="{{ url_for('login') }}">Sign in</a></li>
+          <li><a href="{{ url_for('register_account') }}">Sign up</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Partners</h3>
+        <ul>
+          <li><a href="https://www.minds.org.sg/" rel="noopener">MINDS</a></li>
+          <li><a href="https://www.dell.com/" rel="noopener">Dell Technologies</a></li>
+          <li><a href="https://www.scamshield.gov.sg/" rel="noopener">ScamShield</a></li>
+          <li><a href="https://www.police.gov.sg/" rel="noopener">Singapore Police Force</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine">SafeBuddy is a student prototype for the Dell × MINDS project. It is not an official MINDS, Dell, police or government service. All people in demos are made up.</p>
+  </footer>
+</body>
+</html>

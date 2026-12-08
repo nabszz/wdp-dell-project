@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Admin{% endblock %}
+{% block back %}<a class="back-link" href="{{ url_for('site') }}">← Website</a>{% endblock %}
+{% block content %}
+<p class="sub">Choose how to open SafeBuddy.</p>
+<div class="view-pick">
+  <a class="view-card" href="{{ url_for('home', view='phone') }}">
+    <span class="emoji" aria-hidden="true">📱</span><b>Phone view</b><span>The app as a person sees it on a phone.</span>
+  </a>
+  <a class="view-card" href="{{ url_for('home', view='web') }}">
+    <span class="emoji" aria-hidden="true">🖥️</span><b>Website view</b><span>The same app laid out for a computer screen.</span>
+  </a>
+</div>
+<a class="btn ghost" href="{{ url_for('site') }}">Open the public website</a>
+
+<h2 style="margin-top:24px">Totals</h2>
+<p class="sub">Counts only. Admins cannot see anyone's checks, alerts, contacts or messages.</p>
+<div class="stat-grid">
+  <div class="card"><b>{{ stats.pwid }}</b><span>PWID accounts</span></div>
+  <div class="card"><b>{{ stats.supporter }}</b><span>Supporter accounts</span></div>
+  <div class="card"><b>{{ stats.checks }}</b><span>Saved checks</span></div>
+  <div class="card"><b>{{ stats.alerts }}</b><span>Help requests</span></div>
+</div>
+{% endblock %}

@@ -23,7 +23,36 @@ python -m venv .venv
 .venv\Scripts\python -m flask --app safebuddy run
 ```
 
-Open <http://localhost:5000>. Checking, the helper and the quiz work without signing in.
+Open <http://localhost:5000>.
+
+| Address | What it is |
+| --- | --- |
+| `/` | Public website: what SafeBuddy does, how it helps, Singapore scam data, MINDS values, partners |
+| `/app` | The app. Needs sign-in. Phones get the phone layout, wide screens get the website layout |
+| `/admin` | Admin page: open the app in phone or website view, plus totals only |
+| `/login`, `/register` | Sign in and sign up |
+
+### Demo logins
+
+These are created automatically on start:
+
+| User name | Password | Opens |
+| --- | --- | --- |
+| `username` | `password` | The app, as a PWID |
+| `admin` | `password` | The admin page, with a Phone / Website switch in the app |
+
+They are for the pitch demo only. Anyone who reads this README can sign in with them, so turn them off with `SAFEBUDDY_DEMO=0` before real people use the site. The admin account sees totals only, never anyone's checks, alerts, contacts or messages.
+
+The website's data set is [safebuddy/static/data/sg-scams.csv](safebuddy/static/data/sg-scams.csv), with sources in [safebuddy/static/data/README.md](safebuddy/static/data/README.md).
+
+### Putting the website on larp4ever.com
+
+The domain `larp4ever.com` is not registered yet (public DNS has no record of it). To publish the site and have it update on every push to GitHub:
+
+1. Register `larp4ever.com` with a domain registrar.
+2. Create a Python web service on a host that deploys from GitHub on every push (for example Render). Build command `pip install -r requirements.txt gunicorn`, start command `gunicorn wsgi:application`.
+3. Add `larp4ever.com` and `www.larp4ever.com` as custom domains on the host, and copy the DNS records it gives you into the registrar.
+4. Set `SECRET_KEY` on the host. On a free plan the SQLite database resets when the service restarts, so accounts made there do not last.
 
 For a local demo with fictional accounts:
 

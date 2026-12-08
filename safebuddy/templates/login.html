@@ -6,5 +6,6 @@
   <label class="field">{{ t('password') }}<input name="password" type="password" autocomplete="current-password" required maxlength="128" /></label>
   <button class="btn">{{ t('sign_in') }}</button>
   <a class="btn ghost" href="{{ url_for('register_account') }}">{{ t('make_account') }}</a>
+  {% if config.DEMO_ACCOUNTS %}<p class="sub">Demo: user name <b>username</b>, password <b>password</b>.</p>{% endif %}
 </form>
 {% endblock %}

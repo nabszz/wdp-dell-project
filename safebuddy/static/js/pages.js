@@ -5,6 +5,10 @@
   let prefs = {};
   try { prefs = JSON.parse(localStorage.getItem("safebuddy:v1")) || {}; } catch { /* use defaults */ }
   document.documentElement.dataset.size = prefs.size || 1;
+  // Same phone / website layout as the app.
+  const wide = matchMedia("(min-width: 900px)");
+  const view = () => { document.documentElement.dataset.view = prefs.view || (wide.matches ? "web" : "phone"); };
+  view(); wide.addEventListener("change", view);
   const text = (k) => (STRINGS[document.documentElement.lang] || STRINGS.en)[k];
 
   // Read aloud. The first tap shows the "others may hear" cue; the second tap reads.

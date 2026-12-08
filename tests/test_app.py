@@ -65,7 +65,59 @@ class AppTest(unittest.TestCase):
         self.assertEqual(codes[-1], 429)
 
     def test_shell_holds_no_personal_data(self):
-        self.assertNotIn("Alex", self.html(self.alex, "/"))
+        self.assertNotIn("Alex", self.html(self.alex, "/app"))
+
+    def test_website_is_public_and_app_needs_sign_in(self):
+        anon = self.app.test_client()
+        page = self.html(anon, "/")
+        self.assertIn("51,501", page)
+        self.assertIn("minds.org.sg", page)
+        self.assertEqual(anon.get("/app").status_code, 302)
+        self.assertIn("/login", anon.get("/app").headers["Location"])
+        with anon.get("/static/data/sg-scams.csv") as r:
+            self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.sam.get("/app").headers["Location"], "/portal")
+
+    def test_demo_and_admin_accounts(self):
+        user, admin = self.app.test_client(), self.app.test_client()
+        self.assertEqual(self.post(user, "/login", username="username", password="password").headers["Location"], "/app")
+        self.assertEqual(user.get("/app").status_code, 200)
+        self.assertEqual(self.post(admin, "/login", username="admin", password="password").headers["Location"], "/admin")
+        page = self.html(admin, "/admin")
+        self.assertIn("view=phone", page)
+        self.assertIn("view=web", page)
+        self.assertNotIn("Alex", page)  # totals only
+        self.assertIn('data-force="web"', self.html(admin, "/app?view=web"))
+        self.assertIn('data-force=""', self.html(user, "/app?view=web"))  # only the admin can force a view
+        self.assertTrue(admin.get("/api/me").json["admin"])
+        self.assertEqual(admin.get("/checks").status_code, 403)
+        self.assertEqual(user.get("/admin").status_code, 403)
+        self.assertEqual(self.post(self.app.test_client(), "/register", username="x1", display_name="X", password=PW,
+                                   role="admin").status_code, 200)  # admin cannot be chosen at sign-up
+        with self.app.app_context():
+            from safebuddy.models import one
+            self.assertIsNone(one("SELECT id FROM users WHERE username = 'x1'"))
+
+    def test_demo_accounts_can_be_turned_off(self):
+        app = create_app(dict(TESTING=True, SECRET_KEY="t", DEMO_ACCOUNTS=False, DATABASE=os.path.join(self.dir.name, "off.db")))
+        c = app.test_client()
+        tok = c.get("/api/me").json["csrf"]
+        self.assertEqual(c.post("/login", data=dict(username="admin", password="password", csrf=tok)).status_code, 200)
+
+    def test_old_database_gets_admin_role(self):
+        import sqlite3
+        path = os.path.join(self.dir.name, "old.db")
+        con = sqlite3.connect(path)
+        from pathlib import Path
+        con.executescript((Path(routes.__file__).parent / "schema.sql").read_text(encoding="utf-8")
+                          .replace("'pwid','supporter','admin'", "'pwid','supporter'"))
+        con.execute("INSERT INTO users (username, display_name, password_hash, role) VALUES ('old', 'Old', 'x', 'pwid')")
+        con.commit(); con.close()
+        create_app(dict(TESTING=True, SECRET_KEY="t", DATABASE=path))
+        con = sqlite3.connect(path)
+        names = {r[0] for r in con.execute("SELECT username FROM users")}
+        con.close()
+        self.assertEqual(names, {"old", "username", "admin"})
 
     def test_other_users_records_are_out_of_reach(self):
         bob = self.account("bob", "pwid")

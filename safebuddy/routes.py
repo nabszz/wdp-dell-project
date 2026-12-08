@@ -1,11 +1,14 @@
+import csv
 import hmac
 import secrets
 import time
 from functools import wraps
+from pathlib import Path
 
 from flask import (abort, flash, g, jsonify, redirect, render_template, request, send_from_directory,
                    session, url_for)
 
+from .db import get_db
 from .i18n import LANGS, translate
 from .models import CATEGORIES, RELATIONS, REQUESTS, Alert, Check, Lesson, SupporterLink, User
 from .validation import ValidationError
@@ -76,10 +79,41 @@ def blocked(key):
     return len(_failed[key]) >= 5
 
 
+HOME_FOR = {"pwid": "home", "supporter": "portal", "admin": "admin"}
+
+
 def sign_in(user):
     session.clear()
     session["uid"] = user.id
-    return redirect(url_for("home" if user.role == "pwid" else "portal"))
+    return redirect(url_for(HOME_FOR[user.role]))
+
+
+def scam_data():
+    """Yearly Singapore scam figures for the website, from static/data/sg-scams.csv."""
+    path = Path(__file__).parent / "static" / "data" / "sg-scams.csv"
+    with path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        r["cases"] = int(r["scam_cases"]) if r["scam_cases"] else None
+        r["losses"] = float(r["losses_sgd_million"])
+    return rows
+
+
+def bar_chart(rows, key, step):
+    """Geometry for a simple single-series bar chart drawn as SVG in the template."""
+    rows = [r for r in rows if r[key] is not None]
+    top = max(r[key] for r in rows)
+    top = (int(top // step) + 1) * step
+    w, h, left, bottom, pad = 640, 280, 56, 32, 16
+    band = (w - left - pad) / len(rows)
+    bars = []
+    for i, r in enumerate(rows):
+        bh = (h - bottom - pad) * r[key] / top
+        bars.append(dict(year=r["year"], value=r[key], x=left + i * band + band * 0.2, w=band * 0.6,
+                         y=h - bottom - bh, h=bh, cx=left + i * band + band / 2))
+    ticks = [dict(value=top * k / 4, y=h - bottom - (h - bottom - pad) * k / 4) for k in range(5)]
+    peak = max(bars, key=lambda b: b["value"])
+    return dict(bars=bars, ticks=ticks, w=w, h=h, left=left, base=h - bottom, label={peak["year"], bars[-1]["year"]})
 
 
 def register(app):
@@ -108,10 +142,38 @@ def register(app):
         return dict(t=t, csrf=csrf, user=g.get("user"), lang=lang(), summary=summary, CATEGORIES=CATEGORIES,
                     RELATIONS=RELATIONS, REQUESTS=REQUESTS, RISKS=RISKS, STATUSES=STATUSES)
 
-    # ---------- App shell and JSON API ----------
+    # ---------- Public website ----------
     @app.get("/")
+    def site():
+        data = scam_data()
+        money = lambda v: f"S${v / 1000:.1f}b" if v >= 1000 else f"S${v:.0f}m"
+        return render_template("site.html", data=data, losses=bar_chart(data, "losses", 300),
+                               cases=bar_chart(data, "cases", 15000), money=money, count=lambda v: f"{v:,.0f}")
+
+    # ---------- App shell and JSON API ----------
+    @app.get("/app")
     def home():
-        return render_template("index.html")
+        # Signed-in people only. Supporters use the portal; the admin can pick the phone or website view.
+        if g.user is None:
+            return redirect(url_for("login"))
+        if g.user.role == "supporter":
+            return redirect(url_for("portal"))
+        view = request.args.get("view") if g.user.role == "admin" else None
+        return render_template("index.html", view=view if view in ("phone", "web", "auto") else "")
+
+    @app.get("/admin")
+    def admin():
+        if g.user is None:
+            return redirect(url_for("login"))
+        if g.user.role != "admin":
+            abort(403)
+        # Totals only. The admin never sees anyone's checks, alerts or contacts.
+        db = get_db()
+        count = lambda sql: db.execute(sql).fetchone()[0]
+        stats = dict(pwid=count("SELECT COUNT(*) FROM users WHERE role = 'pwid'"),
+                     supporter=count("SELECT COUNT(*) FROM users WHERE role = 'supporter'"),
+                     checks=count("SELECT COUNT(*) FROM checks"), alerts=count("SELECT COUNT(*) FROM alerts"))
+        return render_template("admin.html", stats=stats)
 
     @app.get("/sw.js")
     def service_worker():
@@ -120,7 +182,8 @@ def register(app):
     @app.get("/api/me")
     def api_me():
         if g.user is None or g.user.role != "pwid":
-            return jsonify(csrf=csrf(), user=None, supporters=[], lessons=[])
+            return jsonify(csrf=csrf(), user=None, supporters=[], lessons=[],
+                           admin=bool(g.user and g.user.role == "admin"))
         links = [dict(id=r["id"], label=r["label"], can=[c for c in CATEGORIES if r["can_" + c]])
                  for r in SupporterLink.for_pwid(g.user.id) if r["supporter_id"] and not r["paused"]]
         return jsonify(csrf=csrf(), supporters=links, lessons=[dict(r) for r in Lesson.for_pwid(g.user.id)],
@@ -185,7 +248,7 @@ def register(app):
     @app.post("/logout")
     def logout():
         session.clear()
-        return redirect(url_for("home"))
+        return redirect(url_for("site"))
 
     @app.route("/profile", methods=["GET", "POST"])
     def profile():
@@ -206,7 +269,7 @@ def register(app):
             return redirect(url_for("profile"))
         g.user.delete()
         session.clear()
-        return redirect(url_for("home"))
+        return redirect(url_for("site"))
 
     # ---------- PWID: checks ----------
     @app.get("/checks")

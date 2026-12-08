@@ -32,7 +32,13 @@ def create_app(config=None):
     if not app.config.get("SECRET_KEY"):
         app.config["SECRET_KEY"] = _secret_key(app.instance_path)
     app.teardown_appcontext(db.close_db)
+    app.config.setdefault("DEMO_ACCOUNTS", os.environ.get("SAFEBUDDY_DEMO", "1") == "1")
     with app.app_context():
         db.init_db()
+        if app.config["DEMO_ACCOUNTS"]:
+            # Pitch demo logins. Turn off with SAFEBUDDY_DEMO=0 before using real people's data.
+            from .models import User
+            User.ensure("username", "Demo user", "password", "pwid")
+            User.ensure("admin", "Admin", "password", "admin")
     routes.register(app)
     return app
