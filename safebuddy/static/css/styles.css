@@ -298,7 +298,6 @@ label.field input:focus, label.field select:focus { outline: none; border-color:
 .line .lbl { flex: 1; min-width: 0; }
 .line .lbl b { display: block; font-family: var(--font-head); color: var(--ink-strong); font-size: 1.25em; letter-spacing: .5px; }
 .line .lbl span { font-size: .88em; font-weight: 600; color: var(--muted); }
-.line.urgent { border-color: var(--coral); background: #fff7f7; }
 .line .ph { color: var(--green); }
 
 /* ---------- Settings ---------- */
@@ -340,6 +339,7 @@ label.field input:focus, label.field select:focus { outline: none; border-color:
 @keyframes fade { from { opacity: 0; } }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
 #toast { position: absolute; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: var(--ink-strong); color: #fff; padding: 12px 18px; border-radius: 16px; font-weight: 700; opacity: 0; pointer-events: none; transition: .25s; width: max-content; max-width: 88%; text-align: center; z-index: 30; }
+#toast.prominent { padding: 18px 28px; border-radius: 20px; font-size: 1.35em; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* ---------- Scam Practice Mode ---------- */

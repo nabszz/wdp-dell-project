@@ -128,9 +128,10 @@
 
   // ---------- Toast / sheets ----------
   let toastTimer;
-  function toast(msg) {
+  function toast(msg, prominent = false) {
     const el = $("#toast");
     el.textContent = msg;
+    el.classList.toggle("prominent", prominent);
     el.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
@@ -201,7 +202,7 @@
   ];
   // Scam-related help lines only.
   const LINES = [
-    ["1799", "line_1799", "🛡️", "#fff4b1", true],
+    ["1799", "line_1799", "🛡️", "#fff4b1"],
     ["1800 255 0000", "line_police", "👮", "#e3f5fc"],
     ["6479 5655", "line_minds", "🏠", "#e2f6ee"],
   ];
@@ -258,8 +259,8 @@
 
       <div class="section-h"><h2>${esc(t("helpLines"))}</h2>${sayBtn(t("helpLines"))}</div>
       <div class="stack">
-        ${LINES.map(([num, key, e, bg, urgent]) => `
-          <button class="line ${urgent ? "urgent" : ""}" data-line="${num}" data-label="${key}">
+        ${LINES.map(([num, key, e, bg]) => `
+          <button class="line" data-line="${num}" data-label="${key}">
             <span class="ico" style="background:${bg}" aria-hidden="true">${e}</span>
             <span class="lbl"><b>${esc(num)}</b><span>${esc(t(key))}</span></span>
             <span class="ph">${icon("phone")}</span>
@@ -441,7 +442,7 @@
         try { await post(`/api/alerts/${help.id}/ok`, {}); } catch { return toast(t("failed")); }
       }
       go("home");
-      toast(t("wellDone"));
+      toast(t("wellDone"), true);
     });
     return preview ? `${t("rule")} ${sub}` : status;
   }
@@ -531,7 +532,7 @@
         const name = f.name.value.trim(), phone = f.phone.value.trim();
         if (!name || !digits(phone)) return toast(t("needNamePhone"));
         S.contacts.push({ name, phone, rel: f.rel.value });
-        save(); closeSheet(); render(); toast(t("wellDone"));
+        save(); closeSheet(); render(); toast(t("wellDone"), true);
       });
     });
   }
