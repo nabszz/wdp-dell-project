@@ -31,6 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sen:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}" />
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -56,6 +57,7 @@
 
   <main id="main">
     <section class="hero">
+      <span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span><span class="blob b3" aria-hidden="true"></span>
       <div>
         <p class="eyebrow">For persons with intellectual disability and the people they trust</p>
         <h1>Stop scam calls <span>before harm happens.</span></h1>
@@ -71,7 +73,7 @@
           <p class="m-hi">Hi, Alex</p>
           <p class="m-big">Scam call?</p>
           <p class="m-sub">Not sure? Get <b>help</b>.</p>
-          <div class="m-sos"><span>📵</span></div>
+          <div class="m-sos"><i></i><i></i><span>📵</span></div>
           <div class="m-rule">✋ Stop. Hang up. Ask a safe person.</div>
           <div class="m-result"><span class="m-light">🛑 Stop</span><b>This call is from overseas.</b><span>Do not send money. Ask a safe person.</span></div>
         </div>
@@ -89,11 +91,70 @@
 
     <section id="helps" aria-labelledby="helps-h">
       <h2 id="helps-h">How SafeBuddy helps</h2>
-      <ol class="steps">
-        <li><span class="num">1</span><div><h3>✋ Pause</h3><p>One rule everywhere: <b>Stop. Hang up. Ask a safe person.</b> A big help button needs a 3-second hold, so nothing is sent by accident.</p></div></li>
-        <li><span class="num">2</span><div><h3>🚦 Check</h3><p>Type a number, message or link. The phone checks it, without uploading it, and shows a traffic light with one plain sentence and three yes/no questions.</p></div></li>
-        <li><span class="num">3</span><div><h3>🤝 Get help</h3><p>Choose who to tell. You see exactly what they will see, then confirm. ScamShield 1799 is always one tap away.</p></div></li>
-      </ol>
+      <p class="lead small">Follow Alex's story. Tap <b>Next</b> when you are ready. Tap <b>Listen</b> to hear it.</p>
+      <div class="story" data-story aria-roledescription="story" aria-label="Alex's story">
+        <div class="scenes">
+          <article class="scene" data-scene>
+            <div class="art ring" aria-hidden="true"><span class="waves"></span><span class="big">📱</span></div>
+            <div class="words">
+              <p class="count">Step 1 of 6</p>
+              <h3>Alex's phone rings.</h3>
+              <p>Alex does not know this number.</p>
+            </div>
+          </article>
+          <article class="scene" data-scene>
+            <div class="art talk" aria-hidden="true"><span class="big">🧑‍💼</span><span class="bubble">OTP now!</span><span class="clock">⏰</span></div>
+            <div class="words">
+              <p class="count">Step 2 of 6</p>
+              <h3>The caller says: "I am from the bank."</h3>
+              <p>"Tell me your OTP now!" He is rushing Alex.</p>
+            </div>
+          </article>
+          <article class="scene" data-scene data-choice>
+            <div class="art think" aria-hidden="true"><span class="big">🤔</span><span class="q">?</span></div>
+            <div class="words">
+              <p class="count">Step 3 of 6</p>
+              <h3>What should Alex do?</h3>
+              <div class="choices">
+                <button type="button" class="choice" data-pick="good">✋ Hang up</button>
+                <button type="button" class="choice" data-pick="bad">🔑 Tell the OTP</button>
+              </div>
+              <p class="feedback" role="status" aria-live="polite"></p>
+            </div>
+          </article>
+          <article class="scene" data-scene>
+            <div class="art light" aria-hidden="true"><span class="lamp g"></span><span class="lamp a"></span><span class="lamp r"></span></div>
+            <div class="words">
+              <p class="count">Step 4 of 6</p>
+              <h3>Alex checks the number in SafeBuddy.</h3>
+              <p>The light turns red. It says: <b>Stop.</b></p>
+            </div>
+          </article>
+          <article class="scene" data-scene>
+            <div class="art send" aria-hidden="true"><span class="big">🙋</span><span class="fly">✉️</span><span class="big">🧑</span></div>
+            <div class="words">
+              <p class="count">Step 5 of 6</p>
+              <h3>Alex asks Sam for help.</h3>
+              <p>Sam only sees: "Alex needs help with a call."</p>
+            </div>
+          </article>
+          <article class="scene" data-scene>
+            <div class="art safe" aria-hidden="true"><span class="big">🥳</span><span class="pop p1">⭐</span><span class="pop p2">💙</span><span class="pop p3">✨</span><span class="pop p4">⭐</span></div>
+            <div class="words">
+              <p class="count">Step 6 of 6</p>
+              <h3>Sam calls Alex back. Alex is safe!</h3>
+              <p>Remember: <b>Stop. Hang up. Ask a safe person.</b></p>
+            </div>
+          </article>
+        </div>
+        <div class="story-nav">
+          <button type="button" class="nav-btn" data-prev>← Back</button>
+          <button type="button" class="nav-btn listen" data-listen>🔊 Listen</button>
+          <button type="button" class="nav-btn next" data-next>Next →</button>
+        </div>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
+      <h3 class="built">What SafeBuddy is built to do</h3>
       <div class="cards five">
         <article class="card need"><span class="tag">BN1</span><h3>Friction at risky moments</h3><p>A pause and yes/no check before you answer, click, share or pay.</p></article>
         <article class="card need"><span class="tag">BN2</span><h3>Simple, kind messages</h3><p>Colour, icon and short words, read aloud in 4 languages. Never blaming.</p></article>
