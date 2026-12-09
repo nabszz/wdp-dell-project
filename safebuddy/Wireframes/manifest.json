@@ -1,0 +1,14 @@
+{
+  "name": "SafeBuddy Low-Fi \u2014 Revised Navigation",
+  "id": "1578623123456789013",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}
