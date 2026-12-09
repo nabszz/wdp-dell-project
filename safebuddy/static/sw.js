@@ -1,6 +1,6 @@
 // Offline cache so the app still opens without internet.
 // Only the app shell and static files are cached. Account pages and /api are never cached.
-const CACHE = "safebuddy-v6";
+const CACHE = "safebuddy-v7";
 const ASSETS = ["/app", "/static/css/styles.css", "/static/js/i18n.js", "/static/js/i18n-extra.js", "/static/js/risk.js",
   "/static/js/app.js", "/static/icons/icon.svg", "/static/manifest.webmanifest"];
 

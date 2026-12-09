@@ -750,7 +750,7 @@
   // Nothing here sends, calls or saves to the server. Stars stay on this phone.
   const PRACTICE = [["gaming", "🎮", "message"], ["job", "💼", "message"], ["bank", "🏦", "call"], ["love", "💌", "message"], ["gov", "👮", "call"]];
   const CHECK_TOPIC = { number: "gov", message: "bank", link: "gaming" };
-  const stars = (n) => "⭐".repeat(n) + "☆".repeat(3 - n);
+  const stars = (n) => "<i>⭐</i>".repeat(n) + "<i>☆</i>".repeat(3 - n);
 
   function startPractice(topic) { practice = { view: "play", topic, phase: "ask", risky: false }; route === "learn" ? render() : go("learn"); }
 

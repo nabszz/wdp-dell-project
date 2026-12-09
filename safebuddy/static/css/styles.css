@@ -65,8 +65,11 @@ svg.i { width: 1.3em; height: 1.3em; stroke: currentColor; fill: none; stroke-wi
   overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   scroll-padding: 24px 0 120px;
 }
-#screen.enter > * { animation: enter .22s ease-out both; }
-@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+#screen.enter > * { animation: enter .45s cubic-bezier(.2,.9,.3,1.1) both; }
+#screen.enter > :nth-child(2) { animation-delay: .05s; } #screen.enter > :nth-child(3) { animation-delay: .1s; }
+#screen.enter > :nth-child(4) { animation-delay: .15s; } #screen.enter > :nth-child(5) { animation-delay: .2s; }
+#screen.enter > :nth-child(n+6) { animation-delay: .25s; }
+@keyframes enter { from { opacity: 0; transform: translateY(22px) scale(.98); } }
 @media (max-width: 499px) {
   /* Real phone: fill the whole screen, no frame. */
   body { align-items: stretch; background: var(--bg); }
@@ -408,6 +411,49 @@ button:not(.tab):not(:disabled):active, .btn:active, a.card-link:active { transf
 /* Account pages: cross-fade between pages in browsers that support it. */
 @view-transition { navigation: auto; }
 
+
+/* ---------- More movement (all of it stops when reduced motion is on) ---------- */
+/* SOS button breathes, sends out rings and waves its hand now and then. */
+.sos-wrap { position: relative; }
+.sos-wrap::before, .sos-wrap::after { content: ""; position: absolute; left: 50%; top: 50%; width: 230px; height: 230px; margin: -115px 0 0 -115px;
+  border-radius: 50%; border: 3px solid var(--blue); opacity: 0; pointer-events: none; animation: sosRing 2.8s ease-out infinite; }
+.sos-wrap::after { animation-delay: 1.4s; }
+@keyframes sosRing { 0% { transform: scale(.95); opacity: .6; } 100% { transform: scale(1.35); opacity: 0; } }
+.sos:not(.holding) { animation: breathe 3s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.04); } }
+.sos .knob { animation: wave 3.2s ease-in-out infinite; transform-origin: 70% 90%; }
+.sos.holding .knob { animation: shakeFast .35s linear infinite; }
+@keyframes wave { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-16deg); } 82% { transform: rotate(14deg); } 89% { transform: rotate(-8deg); } 95% { transform: rotate(4deg); } }
+@keyframes shakeFast { 25% { transform: translateX(-2px) rotate(-4deg); } 75% { transform: translateX(2px) rotate(4deg); } }
+/* The rule's hand waves to remind you. */
+.rule > span:first-child { display: inline-block; animation: wave 3.6s ease-in-out infinite; transform-origin: 70% 90%; }
+/* Results pop in, the light bounces, red gives a gentle shake. */
+.result { animation: popIn .5s cubic-bezier(.2,.9,.3,1.3) both; }
+.result .light { animation: lightIn .6s .15s cubic-bezier(.2,.9,.3,1.4) both; }
+.result.red, .result.bad { animation: popIn .5s cubic-bezier(.2,.9,.3,1.3) both, nudgeX .5s .5s ease-in-out 2; }
+.result.green .light, .result.ok .light { animation: lightIn .6s .15s cubic-bezier(.2,.9,.3,1.4) both, glow 2s .8s ease-in-out infinite; }
+@keyframes popIn { from { opacity: 0; transform: scale(.85) translateY(10px); } }
+@keyframes lightIn { from { opacity: 0; transform: scale(.4) rotate(-8deg); } }
+@keyframes nudgeX { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(27,122,79,.2); } }
+/* Tabs: the chosen icon bounces. */
+.tab[aria-current="page"] svg.i { animation: tabHop .5s cubic-bezier(.2,.9,.3,1.5); }
+@keyframes tabHop { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-6px) scale(1.18); } 100% { transform: none; } }
+/* Sheets spring up, toasts bounce in. */
+.sheet { animation: springUp .45s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes springUp { from { transform: translateY(100%); } }
+#toast { transition: opacity .25s, transform .4s cubic-bezier(.2,.9,.3,1.5); }
+#toast:not(.show) { transform: translateX(-50%) translateY(30px) scale(.9); }
+/* Cards and practice tiles lift when pressed or hovered. */
+.topic { transition: transform .2s cubic-bezier(.2,.9,.3,1.4), border-color .2s, box-shadow .2s; }
+.topic:hover { transform: translateY(-4px); box-shadow: 0 10px 22px rgba(16,24,40,.1); }
+.topic:active { transform: scale(.95); }
+.topic:hover .emoji { display: inline-block; animation: tabHop .5s; }
+/* Stars pop in one after another. */
+.stars i { font-style: normal; display: inline-block; animation: starPop .5s cubic-bezier(.2,.9,.3,1.6) both; }
+.stars i:nth-child(2) { animation-delay: .12s; } .stars i:nth-child(3) { animation-delay: .24s; }
+.big-stars i { animation-duration: .7s; } .big-stars i:nth-child(1) { animation-delay: .3s; } .big-stars i:nth-child(2) { animation-delay: .6s; } .big-stars i:nth-child(3) { animation-delay: .9s; }
+@keyframes starPop { from { opacity: 0; transform: scale(0) rotate(-90deg); } 60% { transform: scale(1.4) rotate(10deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* ---------- Accessible button colours (white text, WCAG AA) ---------- */
