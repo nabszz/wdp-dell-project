@@ -1,0 +1,44 @@
+# SafeBuddy — Interactive Figma Prototype
+
+WDP – Scam Protection App for MINDS (PWIDs)
+
+**[Open the interactive SafeBuddy prototype in Figma](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-3)**
+
+[Open the editable Figma design](https://www.figma.com/design/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-3)
+
+The updated prototype is on the page **SafeBuddy · Updated use cases**. It contains 184 editable wireframe screens and 1,363 successfully created prototype connections. The previous wireframe page is preserved.
+
+## Prototype flows
+
+| Flow | Author / scope | Entry screen |
+|---|---|---|
+| Home | Integrated app navigation | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-3) |
+| First-time walkthrough | Onboarding | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-47) |
+| UC-02 — Request Help | Praga | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-226) |
+| UC-03 — Pause & Check | Kellie and Scott | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-1023) |
+| UC-03 — Accessibility & Support | Scott; integrated UC-01 settings sub-flow | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-2300) |
+| UC-04 — Money Mule and Account Safety Guard | Nabila | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-3575) |
+| UC-05 — Ask the Safety Helper | Yu Heng | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-4799) |
+
+If a prototype link opens the editor instead, open the editable design, select the updated page and choose Present. Access depends on the Figma file's sharing permissions.
+
+## Scope and limitations
+
+The prototype demonstrates consented help requests, redacted alerts, one-time location sharing, on-device message/link checking, risk results, checklist branching, accessibility previews, check-history controls, money-mule guidance, and chatbot privacy and history flows. It uses fictional sample data, predefined outcomes and simulated interactions. It does not perform live scam detection, calls, AI requests, audio narration, GPS sharing, or database storage. Accessibility preference combinations and cross-screen persistence are simulated. Connections were created successfully but were not all manually tested in Present mode. The screen index is a reference to the actual Figma frames, not a standalone executable application.
+
+## Files in this folder
+
+- `README.md` — this prototype link and documentation.
+- `Screen_Index.csv` — all 184 screen IDs, labels and direct design links.
+- `SafeBuddy_Prototype.url` — Windows internet shortcut to the interactive prototype.
+
+## Save the actual editable Figma file (.fig)
+
+1. Open the editable Figma design linked above.
+2. In Figma, open the main menu and select **File → Save local copy** (if available to your account and permissions).
+3. Save the resulting `.fig` file as `SafeBuddy.fig` alongside this README, then upload the folder to the GitHub repository.
+4. Check that the lecturer/team has view access to the shared Figma link. If required, update sharing permissions according to your school's rules.
+
+A native `.fig` file is **not** included in this package: the available Figma connection does not support exporting it. The live Figma link is the authoritative interactive deliverable. No HTML/Java application is included.
+
+Note: the updated page is in the previously connected SafeBuddy design, not a separately verified file titled “Safebuddy Wireframe 1”.
