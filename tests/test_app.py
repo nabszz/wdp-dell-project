@@ -245,6 +245,19 @@ class AppTest(unittest.TestCase):
         self.assertEqual(self.alex.get("/profile").status_code, 302)
         self.assertIn("No one yet", self.html(self.sam, "/portal"))
 
+    def test_sign_up_signs_you_in(self):
+        c = self.app.test_client()
+        r = self.post(c, "/register", username="new.person", display_name="New", password=PW, role="pwid", support_level="standard")
+        self.assertEqual(r.headers["Location"], "/app")
+        self.assertEqual(c.get("/api/me").json["user"]["name"], "New")
+        # The app keeps each account's saved data apart, keyed by account number (never the name).
+        self.assertRegex(self.html(c, "/app"), r'data-uid="\d+"')
+        helper = self.app.test_client()
+        r = self.post(helper, "/register", username="helper", display_name="Helper", password=PW, role="supporter", support_level="standard")
+        self.assertEqual(r.headers["Location"], "/portal")
+        taken = self.post(self.app.test_client(), "/register", username="alex", display_name="X", password=PW, role="pwid")
+        self.assertIn("That user name is taken.", taken.get_data(as_text=True))
+
     def test_register_validation(self):
         c = self.app.test_client()
         good = dict(username="new", display_name="New", password=PW, role="pwid", support_level="simple")

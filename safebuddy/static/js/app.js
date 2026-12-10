@@ -10,7 +10,10 @@
   "use strict";
 
   // ---------- State ----------
-  const KEY = "safebuddy:v1";
+  // Each account keeps its own settings, contacts and progress, so a new account on a shared
+  // phone starts fresh and never sees the last person's data.
+  const KEY = "safebuddy:v1:" + (document.documentElement.dataset.uid || "guest");
+  try { localStorage.removeItem("safebuddy:v1"); } catch {} // old shared copy from before accounts were separate
   const defaults = { onboarded: false, lang: "en", name: "", size: 1, autoRead: false, contacts: [], practice: {} };
   let S = { ...defaults, ...load() };
   let route = S.onboarded ? "home" : "onboarding";
@@ -82,6 +85,7 @@
       const changed = text !== lastAccount;
       lastAccount = text;
       account = JSON.parse(text);
+      if (account.user && !S.name) { S.name = account.user.name; save(); } // a new account starts with the name it signed up with
       if (!account.admin && S.view) { delete S.view; save(); applyView(); }
       viewSwitch();
       const simple = !!account.user && account.user.support_level === "simple";
@@ -143,7 +147,11 @@
     onMount && onMount(root.querySelector(".sheet"));
   }
   const closeSheet = () => ($("#modal-root").innerHTML = "");
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#modal-root").innerHTML) closeSheet(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if ($("#modal-root").innerHTML) closeSheet();
+    else if (botOpen) { botOpen = false; renderBot(); $("#botFab")?.focus(); }
+  });
   // Phone keyboards cover the lower half: keep the box being typed in visible.
   document.addEventListener("focusin", (e) => {
     if (!e.target.matches("input:not([type=radio]):not([type=checkbox]), textarea")) return;
@@ -163,7 +171,7 @@
   }
 
   // ---------- Router ----------
-  function go(r) { if (r === "home") help = null; if (r !== "learn") practice = null; route = r; render(); if (r === "home") loadAccount(); }
+  function go(r) { botOpen = false; if (r === "home") help = null; if (r !== "learn") practice = null; route = r; render(); if (r === "home") loadAccount(); }
 
   let shownRoute = null;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -183,6 +191,36 @@
     if (route !== "chat") screen.scrollTop = moved ? 0 : top;
     if (moved && !reduceMotion.matches) { screen.classList.remove("enter"); void screen.offsetWidth; screen.classList.add("enter"); }
     if (S.autoRead && auto) speak(auto);
+    renderBot();
+  }
+
+  // ---------- Floating scam helper (bottom right) ----------
+  // The same helper as the Helper tab, in a small panel you can open from any screen.
+  let botOpen = false;
+  const CAT = '<img src="/static/icons/cat-ranger.svg" alt="" class="cat" />'; // Cat Ranger, the helper's face
+  function renderBot() {
+    const phone = $("#phone");
+    const hide = ["onboarding", "alert", "chat"].includes(route);
+    if (hide) botOpen = false;
+    let fab = $("#botFab"), panel = $("#botPanel");
+    if (!fab) {
+      fab = document.createElement("button");
+      fab.id = "botFab"; fab.className = "bot-fab"; fab.setAttribute("aria-controls", "botPanel");
+      fab.addEventListener("click", () => { botOpen = !botOpen; renderBot(); if (botOpen) $("#chatIn")?.focus(); else fab.focus(); });
+      phone.append(fab);
+    }
+    fab.hidden = hide;
+    fab.setAttribute("aria-expanded", String(botOpen));
+    fab.setAttribute("aria-label", t("chat_title"));
+    fab.innerHTML = botOpen ? '<span aria-hidden="true">✕</span>' : CAT;
+    if (!botOpen) { panel && panel.remove(); return; }
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "botPanel"; panel.className = "bot-panel"; panel.setAttribute("role", "dialog");
+      phone.append(panel);
+    }
+    panel.setAttribute("aria-label", t("chat_title"));
+    viewChat(panel);
   }
 
   function renderTabs() {
@@ -619,7 +657,7 @@
     el.innerHTML = `
       <div class="chat">
         <div class="chat-head row">
-          <span class="bot-face" aria-hidden="true">🛡️</span>
+          <span class="bot-face" aria-hidden="true">${CAT}</span>
           <h1 style="font-size:1.35em;flex:1">${esc(t("chat_title"))}</h1>
         </div>
         <div class="msgs" id="msgs">
@@ -972,6 +1010,7 @@
   // Admin only: switch between the phone and website layouts.
   function viewSwitch() {
     let bar = $("#viewSwitch");
+    document.documentElement.toggleAttribute("data-admin", !!account.admin);
     if (!account.admin) { bar && bar.remove(); return; }
     if (!bar) { bar = document.createElement("div"); bar.id = "viewSwitch"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "View"); document.body.append(bar); }
     const now = S.view || (wide.matches ? "web" : "phone");

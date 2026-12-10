@@ -10,4 +10,5 @@
   <fieldset><legend>{{ t('level') }}</legend>{{ radios('support_level', [('simple', t('level_simple')), ('standard', t('level_standard'))], request.form.get('support_level', 'standard')) }}</fieldset>
   <button class="btn">{{ t('make_account') }}</button>
 </form>
+<p class="sub" style="text-align:center;margin-top:16px">{{ t('have_account') }} <a href="{{ url_for('login') }}">{{ t('sign_in') }}</a></p>
 {% endblock %}

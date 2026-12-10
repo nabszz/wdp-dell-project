@@ -76,6 +76,7 @@ svg.i { width: 1.3em; height: 1.3em; stroke: currentColor; fill: none; stroke-wi
   #phone { max-width: none; max-height: none; }
 }
 #screen.full { padding: 0; }
+#screen:not(.full) { padding-bottom: 96px; } /* room so the helper button never covers the last thing */
 
 /* ---------- Tab bar ---------- */
 #tabbar {
@@ -411,6 +412,31 @@ button:not(.tab):not(:disabled):active, .btn:active, a.card-link:active { transf
 /* Account pages: cross-fade between pages in browsers that support it. */
 @view-transition { navigation: auto; }
 
+
+/* ---------- Floating scam helper ---------- */
+.bot-fab { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 16;
+  width: 62px; height: 62px; border-radius: 50%; border: 0; background: var(--blue); color: #fff; font-size: 1.7em;
+  display: grid; place-items: center; box-shadow: 0 10px 26px rgba(0,131,181,.4); cursor: pointer; }
+.bot-fab[aria-expanded="true"] { background: var(--ink-strong); font-size: 1.3em; }
+.bot-fab:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.bot-panel { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(172px + env(safe-area-inset-bottom)); z-index: 15;
+  width: min(380px, calc(100% - 32px)); height: min(540px, calc(100% - 200px)); background: #fff; border-radius: 26px;
+  box-shadow: 0 24px 60px rgba(16,24,40,.28); overflow: hidden; transform-origin: bottom right; animation: botIn .35s cubic-bezier(.2,.9,.3,1.2); }
+.bot-panel .chat-head { padding: 12px 16px 8px; }
+.bot-panel .chat-head h1 { font-size: 1.15em !important; }
+@keyframes botIn { from { opacity: 0; transform: scale(.6) translateY(20px); } }
+.bot-fab[aria-expanded="false"] { animation: botBob 4s ease-in-out infinite; }
+@keyframes botBob { 0%, 80%, 100% { transform: translateY(0); } 88% { transform: translateY(-8px) rotate(-8deg); } 94% { transform: translateY(0) rotate(4deg); } }
+.bot-fab .cat { width: 48px; height: 48px; display: block; }
+.bot-fab { background: #fff4e3; border: 3px solid #f6a43a; }
+.bot-face { background: #fff4e3; overflow: hidden; }
+.bot-face .cat { width: 88%; height: 88%; display: block; }
+.bot-fab:hover .cat { animation: catTilt .6s ease-in-out; }
+@keyframes catTilt { 30% { transform: rotate(-12deg) scale(1.08); } 65% { transform: rotate(8deg); } }
+html[data-view="web"] .bot-fab { position: fixed; bottom: 24px; right: 24px; }
+html[data-view="web"] .bot-panel { position: fixed; bottom: 98px; right: 24px; height: min(560px, calc(100dvh - 130px)); }
+html[data-admin][data-view="web"] .bot-fab { bottom: 72px; }
+html[data-admin][data-view="web"] .bot-panel { bottom: 146px; height: min(540px, calc(100dvh - 170px)); }
 
 /* ---------- More movement (all of it stops when reduced motion is on) ---------- */
 /* SOS button breathes, sends out rings and waves its hand now and then. */

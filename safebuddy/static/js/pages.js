@@ -3,7 +3,7 @@
   "use strict";
   const $ = (s) => document.querySelector(s);
   let prefs = {};
-  try { prefs = JSON.parse(localStorage.getItem("safebuddy:v1")) || {}; } catch { /* use defaults */ }
+  try { prefs = JSON.parse(localStorage.getItem("safebuddy:v1:" + (document.documentElement.dataset.uid || "guest"))) || {}; } catch { /* use defaults */ }
   document.documentElement.dataset.size = prefs.size || 1;
   // Same phone / website layout as the app.
   const wide = matchMedia("(min-width: 900px)");

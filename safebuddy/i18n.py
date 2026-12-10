@@ -19,6 +19,7 @@ TEXT = {
     "nothing": ("Nothing here yet.", "这里还没有内容。", "Belum ada apa-apa.", "இங்கே இன்னும் எதுவும் இல்லை."),
     # Accounts
     "sign_in": ("Sign in", "登录", "Log masuk", "உள்நுழை"),
+    "have_account": ("Already have an account?", "已经有帐号？", "Sudah ada akaun?", "ஏற்கனவே கணக்கு உள்ளதா?"),
     "sign_out": ("Sign out", "登出", "Log keluar", "வெளியேறு"),
     "make_account": ("Make an account", "创建账户", "Buat akaun", "கணக்கை உருவாக்கு"),
     "username": ("User name", "用户名", "Nama pengguna", "பயனர் பெயர்"),
