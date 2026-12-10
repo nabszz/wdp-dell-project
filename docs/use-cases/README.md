@@ -1,18 +1,22 @@
 # Individual use cases
 
-One use case per team member. Each one links back to the business needs (BN1–BN5) and the numbered privacy rules (Doc #5–#19) in the team's "dell project wdp" Google Doc.
+One use case per team member, copied from the team's "dell project wdp" Google Doc. **The Google Doc is the source of truth:** if the two ever differ, follow the Doc and update these files to match. Each one links back to the business needs (BN1–BN5) and the numbered privacy rules (Doc #5–#19) in that Doc.
 
 | ID | Use case | Author |
 | --- | --- | --- |
-| UC-01 | [Check an Unknown Caller](UC-01-check-unknown-caller.md) | Scott |
 | UC-02 | [Request Help from Trusted Supporter](UC-02-request-help.md) | Praga |
 | UC-03 | [Check a Suspicious Message or Link ("Pause & Check")](UC-03-pause-and-check.md) | Kellie |
-| UC-04 | [Money Mule and Account Safety Guard ("Say No, Stay Safe")](UC-04-money-mule-guard.md) | Nabila |
-| UC-05 | [Ask SafeBuddy (AI Scam Helper Chatbot)](UC-05-ai-chatbot.md) | Yu Heng |
+| UC-04 | [Practise Spotting Scams ("Scam Practice Mode")](UC-04-scam-practice-mode.md) | Nabila |
+| UC-04 | [Ask the Safety Helper ("Scam Question Chatbot")](UC-04-safety-helper-chatbot.md) | Yu Heng |
+| UC-05 | [Interactive Scam Practice Mode ("Learn & Practise")](UC-05-learn-and-practise.md) | Scott |
 
-UC-02 and UC-03 are copied from the Google Doc. UC-01, UC-04 and UC-05 were rewritten in the repo so each person covers a different feature, and the Google Doc may not match them yet.
+## Things to sort out in the Google Doc
 
-UC-02 still mentions "UC-01 Check Unknown Number", the name of Scott's first version. It is the same feature as UC-01 here.
+These are copied as they are in the Doc, so they are still open:
+
+- **Two use cases are numbered UC-04** (Nabila's and Yu Heng's).
+- **There is no UC-01 any more.** UC-02, UC-03, Nabila's UC-04 and Yu Heng's UC-04 still link to "UC-01 Check Unknown Number (Scott)", but Scott's use case is now UC-05 Learn & Practise.
+- **Nabila's UC-04 and Scott's UC-05 are both scam practice modes.** Nabila's has tap-the-clues, stars and a trainer scenario bank. Scott's has categories and question-and-answer feedback.
 
 The people in these use cases (Alex, Mum and so on) are fictional.
 
