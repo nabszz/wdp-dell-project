@@ -41,7 +41,7 @@ This maps the prototype's five features to the team's individual use cases, whic
 
 ## D. Profile and support level
 
-**Owner:** _to fill in_ · **User:** Alex
+**Use case:** [UC-01](use-cases/UC-01-personalised-settings.md) (Scott) · **User:** Alex
 
 1. Alex makes an account and picks Simple View or Standard View.
 2. Simple View hides the extra cards on Home.
@@ -50,7 +50,7 @@ This maps the prototype's five features to the team's individual use cases, whic
 
 ## E. Learning content
 
-**Use cases:** [UC-04 Scam Practice Mode](use-cases/UC-04-scam-practice-mode.md) (Nabila), [UC-05 Learn & Practise](use-cases/UC-05-learn-and-practise.md) (Scott) · **User:** Sam, then Alex
+**Owner:** _to fill in_ · **User:** Sam, then Alex
 
 1. Sam writes a short practice lesson with the answer and the reason.
 2. Alex sees it in the "Scam or Safe?" quiz, because Alex accepted Sam as a supporter.
@@ -60,5 +60,6 @@ This maps the prototype's five features to the team's individual use cases, whic
 
 ## How far the prototype goes
 
-- **[UC-04 Ask the Safety Helper](use-cases/UC-04-safety-helper-chatbot.md) (Yu Heng):** the Helper tab and Cat Ranger (bottom right) are the rule-based version, with quick-tap topics and private numbers hidden on the phone. The AI service, "Save this chat?" and Chat History are not built yet.
-- **[UC-04 Scam Practice Mode](use-cases/UC-04-scam-practice-mode.md) (Nabila) and [UC-05 Learn & Practise](use-cases/UC-05-learn-and-practise.md) (Scott):** the Learn tab has practice topics with stars and the "Scam or Safe?" quiz. Tap-the-clues, the trainer scenario bank and practice history are not built yet.
+- **[UC-01 Personalised Settings](use-cases/UC-01-personalised-settings.md) (Scott):** 3 text sizes, 4 languages, read-aloud and Simple View are built. The separate "Accessibility & Support" screen with a preview, guidance levels and "Reset to Default" is not built yet.
+- **[UC-04 Money Mule Guard](use-cases/UC-04-money-mule-guard.md) (Nabila):** not built yet. It would add a home card, the yes/no mule questions, a "How to say no" card and "My guard records".
+- **[UC-05 Ask the Safety Helper](use-cases/UC-05-safety-helper-chatbot.md) (Yu Heng):** the Helper tab and Cat Ranger (bottom right) are the rule-based version, with quick-tap topics and private numbers hidden on the phone. The AI service, "Save this chat?" and Chat History are not built yet.

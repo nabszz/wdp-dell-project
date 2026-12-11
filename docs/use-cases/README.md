@@ -4,19 +4,18 @@ One use case per team member, copied from the team's "dell project wdp" Google D
 
 | ID | Use case | Author |
 | --- | --- | --- |
+| UC-01 | [Personalised Safety & Accessibility Settings](UC-01-personalised-settings.md) | Scott |
 | UC-02 | [Request Help from Trusted Supporter](UC-02-request-help.md) | Praga |
-| UC-03 | [Check a Suspicious Message or Link ("Pause & Check")](UC-03-pause-and-check.md) | Kellie |
-| UC-04 | [Practise Spotting Scams ("Scam Practice Mode")](UC-04-scam-practice-mode.md) | Nabila |
-| UC-04 | [Ask the Safety Helper ("Scam Question Chatbot")](UC-04-safety-helper-chatbot.md) | Yu Heng |
-| UC-05 | [Interactive Scam Practice Mode ("Learn & Practise")](UC-05-learn-and-practise.md) | Scott |
+| UC-03 | [Check a Suspicious Call, Message or Link ("Pause & Check")](UC-03-pause-and-check.md) | Kellie |
+| UC-04 | [Money Mule and Account Safety Guard ("Say No, Stay Safe")](UC-04-money-mule-guard.md) | Nabila |
+| UC-05 | [Ask the Safety Helper ("Scam Question Chatbot")](UC-05-safety-helper-chatbot.md) | Yu Heng |
 
 ## Things to sort out in the Google Doc
 
 These are copied as they are in the Doc, so they are still open:
 
-- **Two use cases are numbered UC-04** (Nabila's and Yu Heng's).
-- **There is no UC-01 any more.** UC-02, UC-03, Nabila's UC-04 and Yu Heng's UC-04 still link to "UC-01 Check Unknown Number (Scott)", but Scott's use case is now UC-05 Learn & Practise.
-- **Nabila's UC-04 and Scott's UC-05 are both scam practice modes.** Nabila's has tap-the-clues, stars and a trainer scenario bank. Scott's has categories and question-and-answer feedback.
+- Praga's UC-02 still mentions "UC-01 Check Unknown Number", and Yu Heng's UC-05 has a "Check a number (UC-01)" button. UC-01 is now Scott's Settings; number checks are part of Kellie's UC-03.
+- Scott's Business and Privacy Rules end with an unfinished "BR" line, which is left out here.
 
 The people in these use cases (Alex, Mum and so on) are fictional.
 

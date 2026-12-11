@@ -6,7 +6,7 @@ Author: Yu Heng | Project: WDP – Scam Protection App for MINDS (PWIDs)
 
 | Field | Details |
 | --- | --- |
-| Use Case ID | UC-04 |
+| Use Case ID | UC-05 |
 | Use Case Name | Ask the Safety Helper ("Scam Question Chatbot") |
 | Primary Actor | PWID (mild–moderate support needs, age 13–60+) |
 | Secondary Actors | AI chatbot service (answers questions); Trusted supporter (only if the PWID chooses Get Help, via UC-02 Request Help from Trusted Supporter – Praga) |
