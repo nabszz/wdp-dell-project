@@ -1,6 +1,6 @@
 # Individual use cases
 
-Latest reference: `dell project wdp (7).pdf` and Project Guidebook v2.5. Five separate student features; named copies below meet the guidebook naming convention using the names supplied. Confirm full registered names with the tutor. Original UC-numbered paths are retained for existing links.
+Latest reference: `dell project wdp (7).pdf` and Project Guidebook v2.5. Five separate student features; named copies below meet the guidebook naming convention using the names supplied. Confirm full registered names with the tutor.
 
 | ID | Author | Use case |
 | --- | --- | --- |
