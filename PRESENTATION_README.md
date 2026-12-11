@@ -1,6 +1,6 @@
 # Presentation README
 
-Everything the team needs open during the **Week 9 Proposal Presentation** (20%), taken from the NYP Web Development Project Guidebook (AY2026 S2, v2.4), section 2.7, 2.8 and 3.
+Everything the team needs open during the **Week 9 Proposal Presentation** (20%), taken from the NYP Web Development Project Guidebook (AY2026 S2, v2.5), section 2.7, 2.8 and 3.
 
 At this presentation each person presents their **Use Case**, the **User Journey** and their **AI-Assisted Wireframe Prototype**. The Figma prototype is the demo; no HTML or Java app is shown.
 
@@ -13,7 +13,7 @@ At this presentation each person presents their **Use Case**, the **User Journey
 | Figma design (editable) | [Open the design](https://www.figma.com/design/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-3) |
 | Use cases | [docs/use-cases/](docs/use-cases/README.md) |
 | Business needs | [docs/business-needs.md](docs/business-needs.md) |
-| All Figma screens | [Screen_Index.csv](safebuddy/Wireframes/Wireframe%20Safebuddy/Screen_Index.csv) (184 screens with direct links) |
+| All Figma screens | [Screen_Index.csv](safebuddy/Wireframes/Wireframe%20Safebuddy/Screen_Index.csv) (210 screens with direct links) |
 
 Check before the day: the slides and Figma file are shared with the tutor (view access), and the Figma link opens in Present mode, not the editor.
 
@@ -21,11 +21,11 @@ Check before the day: the slides and Figma file are shared with the tutor (view 
 
 | Presenter | Use case | Use case file | Figma flow | Slides |
 | --- | --- | --- | --- | --- |
-| Scott | UC-01 Personalised Safety & Accessibility Settings | [UC-01](docs/use-cases/UC-01-personalised-settings.md) | [Accessibility & Support](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-2300) | UC-01 slide |
-| Praga | UC-02 Request Help from Trusted Supporter | [UC-02](docs/use-cases/UC-02-request-help.md) | [Request Help](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-226) | UC-02 slide |
-| Kellie | UC-03 Pause & Check | [UC-03](docs/use-cases/UC-03-pause-and-check.md) | [Pause & Check](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-1023) | UC-03 slide |
-| Nabila | UC-04 Money Mule and Account Safety Guard | [UC-04](docs/use-cases/UC-04-money-mule-guard.md) | [Money Mule Guard](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-3575) | UC-04 slide and "Say no before it becomes a crime" |
-| Yu Heng | UC-05 Ask the Safety Helper | [UC-05](docs/use-cases/UC-05-safety-helper-chatbot.md) | [Safety Helper](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-4799) | UC-05 slide |
+| Scott | UC-01 Personalised Safety & Accessibility Settings | [UC-01](docs/use-cases/UseCase_Scott.md) | [Accessibility & Support](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-2300) | UC-01 slide |
+| Praga | UC-02 Request Help from Trusted Supporter | [UC-02](docs/use-cases/UseCase_Praga.md) | [Request Help](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-226) | UC-02 slide |
+| Kellie | UC-03 Pause & Check | [UC-03](docs/use-cases/UseCase_Kellie.md) | [Pause & Check](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-1023) | UC-03 slide |
+| Nabila | UC-04 Money Mule and Account Safety Guard | [UC-04](docs/use-cases/UseCase_Nabila.md) | [Money Mule Guard](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-3575) | UC-04 slide and "Say no before it becomes a crime" |
+| Yu Heng | UC-05 Ask the Safety Helper | [UC-05](docs/use-cases/UseCase_YuHeng.md) | [Safety Helper](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-4799) | UC-05 slide |
 
 Group parts: business needs, the use-case overview ("Five use cases, one safe flow") and the user journey ("a fake job texts Alex", UC-01 → UC-03 → UC-05 → UC-04 → UC-02).
 
@@ -41,7 +41,7 @@ Group parts: business needs, the use-case overview ("Five use cases, one safe fl
 
 ## Required AI collaboration records (still to add)
 
-Section 2.8 says every submission must include, as Markdown files in this repo, the use case **and** a prompt-and-refinement record showing the AI-generated wireframe draft next to your revised version. The use cases are done; **the records are not in the repo yet.**
+Section 2.8 says every submission must include, as Markdown files in this repo, the use case **and** a prompt-and-refinement record showing the AI-generated wireframe draft next to your revised version. The use cases are done; [Scott's record is present](docs/ai-records/scott-wireframe.md); other members must add or verify their own.
 
 Each person adds `docs/ai-records/UC-0X-wireframe.md` with:
 
@@ -58,8 +58,11 @@ Each person adds `docs/ai-records/UC-0X-wireframe.md` with:
 - [ ] Each person has walked through their Figma flow in Present mode.
 - [ ] AI prompt-and-refinement records added to `docs/ai-records/`.
 - [ ] Yu Heng's slide: the "Add Claude Clauses Here" placeholder is filled in or removed.
-- [ ] Google Doc: Praga's UC-02 and Yu Heng's UC-05 still refer to "UC-01 Check Unknown Number"; UC-01 is now Scott's Settings.
-- [ ] Figma: the Accessibility & Support flow is still labelled under UC-03; it is Scott's UC-01.
+- [x] Repository number-check references corrected to UC-03.
+- [ ] Correct the source Google Doc's outdated references.
+- [x] Figma: five separate named use-case sections and one integrated Home starting flow.
+- [ ] Recheck revised routes; previous group testing was reported successful.
+- [ ] Complete genuine peer-review annotations and original/revised evidence.
 
 ## Later presentations (for reference)
 

@@ -25,7 +25,7 @@
 
 - The PWID taps the **“Get Help”** button on the home screen, **or**
 
-- The PWID taps **“Get Help”** after a red/yellow traffic-light warning (from UC-01 Check Unknown Number).
+- The PWID taps **“Get Help”** after a Red/Amber traffic-light warning (from UC-03 Pause & Check).
 
 ## Main Flow (Basic Path)
 

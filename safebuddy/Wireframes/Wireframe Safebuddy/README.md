@@ -6,7 +6,7 @@ WDP – Scam Protection App for MINDS (PWIDs)
 
 [Open the editable Figma design](https://www.figma.com/design/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-3)
 
-The updated prototype is on the page **SafeBuddy · Updated use cases**. It contains 184 editable wireframe screens and 1,363 successfully created prototype connections. The previous wireframe page is preserved.
+The updated prototype is on the page **SafeBuddy · Updated use cases**. It contains 210 editable wireframe screens and 1,579 visible connections structurally verified against existing destinations. The previous wireframe page is preserved. Five named use-case sections, plus shared screens, with one integrated Home start.
 
 ## Prototype flows
 
@@ -15,8 +15,8 @@ The updated prototype is on the page **SafeBuddy · Updated use cases**. It cont
 | Home | Integrated app navigation | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-3) |
 | First-time walkthrough | Onboarding | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-47) |
 | UC-02 — Request Help | Praga | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-226) |
-| UC-03 — Pause & Check | Kellie and Scott | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-1023) |
-| UC-03 — Accessibility & Support | Scott; integrated UC-01 settings sub-flow | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-2300) |
+| UC-03 — Check a Suspicious Call, Message or Link | Kellie | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-1023) |
+| UC-01 — Personalised Safety & Accessibility Settings | Scott | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-2300) |
 | UC-04 — Money Mule and Account Safety Guard | Nabila | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-3575) |
 | UC-05 — Ask the Safety Helper | Yu Heng | [Open](https://www.figma.com/proto/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-4799) |
 
@@ -24,12 +24,12 @@ If a prototype link opens the editor instead, open the editable design, select t
 
 ## Scope and limitations
 
-The prototype demonstrates consented help requests, redacted alerts, one-time location sharing, on-device message/link checking, risk results, checklist branching, accessibility previews, check-history controls, money-mule guidance, and chatbot privacy and history flows. It uses fictional sample data, predefined outcomes and simulated interactions. It does not perform live scam detection, calls, AI requests, audio narration, GPS sharing, or database storage. Accessibility preference combinations and cross-screen persistence are simulated. Connections were created successfully but were not all manually tested in Present mode. The screen index is a reference to the actual Figma frames, not a standalone executable application.
+The prototype demonstrates consented help requests, redacted alerts, one-time location sharing, on-device message/link checking, risk results, checklist branching, accessibility previews, check-history controls, money-mule guidance, and chatbot privacy and history flows. It uses fictional sample data, predefined outcomes and simulated interactions. It does not perform live scam detection, calls, AI requests, audio narration, GPS sharing, or database storage. Accessibility preference combinations and cross-screen persistence are simulated. Previous group testing was reported successful; revised links have been structurally checked but require manual rechecking. The screen index is a reference to the actual Figma frames, not a standalone executable application.
 
 ## Files in this folder
 
 - `README.md` — this prototype link and documentation.
-- `Screen_Index.csv` — all 184 screen IDs, labels and direct design links.
+- `Screen_Index.csv` — all 210 screen IDs, labels and direct design links.
 - `SafeBuddy_Prototype.url` — Windows internet shortcut to the interactive prototype.
 
 ## Save the actual editable Figma file (.fig)

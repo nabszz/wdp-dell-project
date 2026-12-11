@@ -39,7 +39,7 @@ The PWID taps "Ask the Safety Helper" on the home screen.
 
 6. The Safety Helper replies in up to three short sentences, with an icon and a traffic-light colour (for example Red: "This sounds like a scam. Real banks never ask for your OTP.").
 
-7. The reply always ends with one to three next-step buttons: [Check a message (UC-03)] [Check a number (UC-01)] [Get Help (UC-02)].
+7. The reply always ends with one to three next-step buttons: [Check a message (UC-03)] [Check a number (UC-03)] [Get Help (UC-02)].
 
 8. The PWID chooses a next step or asks another question.
 
@@ -65,7 +65,7 @@ The PWID taps "Ask the Safety Helper" on the home screen.
 
 ## Exception flows
 
-- **E1 – No internet connection:** "I can't answer right now." The app offers [Check a message (UC-03)] [Check a number (UC-01)], which work offline, and [Call Scam Hotline 1799].
+- **E1 – No internet connection:** "I can't answer right now." The app offers [Check a message (UC-03)] [Check a number (UC-03)], which work offline, and [Call Scam Hotline 1799].
 
 - **E2 – Chatbot does not reply within 10 seconds or gives an error:** "Sorry, I'm stuck. Let's try another way." with the same buttons as E1.
 

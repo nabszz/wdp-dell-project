@@ -107,3 +107,12 @@ The PWID exits Settings without saving. Previously saved preferences remain unch
 - BR3: The PWID must be able to update their preferences at any time.
 - BR4: Resetting personalised settings requires a confirmation tap.
 - BR5: Instructions must use simple, supportive and non-judgemental language.
+
+## CRUD mapping
+
+- Create: save first personalised preferences after preview.
+- Retrieve: view current saved preferences.
+- Update: edit, preview and save preferences.
+- Delete: reset preferences to defaults after confirmation.
+
+Derived from the supplied use case; preferences remain local.
