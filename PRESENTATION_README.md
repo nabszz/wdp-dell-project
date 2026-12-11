@@ -13,7 +13,7 @@ At this presentation each person presents their **Use Case**, the **User Journey
 | Figma design (editable) | [Open the design](https://www.figma.com/design/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-3) |
 | Use cases | [docs/use-cases/](docs/use-cases/README.md) |
 | Business needs | [docs/business-needs.md](docs/business-needs.md) |
-| All Figma screens | [Screen_Index.csv](safebuddy/Wireframes/Wireframe%20Safebuddy/Screen_Index.csv) (210 screens with direct links) |
+| All Figma screens | [Screen_Index.csv](safebuddy/Wireframes/Wireframe%20Safebuddy/Screen_Index.csv) (233 active screens and 6 archived screens with direct links) |
 
 Check before the day: the slides and Figma file are shared with the tutor (view access), and the Figma link opens in Present mode, not the editor.
 
@@ -70,3 +70,6 @@ Each person adds `docs/ai-records/UC-0X-wireframe.md` with:
 - **Week 18 Final Presentation (30%):** integrated Flask app demo with session and test data, code review, LinkedIn post. The Flask app in this repo is the start of that; see the [README](README.md).
 
 The people in the use cases and demo (Alex, Mum, Sam) are fictional.
+
+
+Latest regression audit: 233 active screens, 6 archived screens (239 total), 1,768 active navigation connections and 649 visible action placeholders. The structural audit found all 233 active screens reachable from Home, no broken destinations, no disconnected visible action placeholders, and no out-of-frame text or overlapping action placeholders. The new preference and guard-record outcomes are predefined Figma demo states, not persistent application data. A single selected preference is shown in the corresponding saved-settings and Home demonstration; unrelated routes can return to the baseline sample. The revised routes require manual Present-mode testing; no additional student or peer test result is claimed.

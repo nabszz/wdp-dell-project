@@ -6,7 +6,7 @@ WDP – Scam Protection App for MINDS (PWIDs)
 
 [Open the editable Figma design](https://www.figma.com/design/ypZAb7AZ33hNp6Rpd9SsRK?node-id=16-3)
 
-The updated prototype is on the page **SafeBuddy · Updated use cases**. It contains 210 editable wireframe screens and 1,579 visible connections structurally verified against existing destinations. The previous wireframe page is preserved. Five named use-case sections, plus shared screens, with one integrated Home start.
+The updated prototype is on the page **SafeBuddy · Updated use cases**. It contains 233 active editable wireframe screens, 6 archived screens (239 total), and 1,768 active connections structurally verified against existing destinations. The previous wireframe page is preserved. Five named use-case sections, plus shared screens, with one integrated Home start.
 
 ## Prototype flows
 
@@ -29,7 +29,7 @@ The prototype demonstrates consented help requests, redacted alerts, one-time lo
 ## Files in this folder
 
 - `README.md` — this prototype link and documentation.
-- `Screen_Index.csv` — all 210 screen IDs, labels and direct design links.
+- `Screen_Index.csv` — all 239 screen IDs (including 6 archived), labels and direct design links.
 - `SafeBuddy_Prototype.url` — Windows internet shortcut to the interactive prototype.
 
 ## Save the actual editable Figma file (.fig)
@@ -42,3 +42,10 @@ The prototype demonstrates consented help requests, redacted alerts, one-time lo
 A native `.fig` file is **not** included in this package: the available Figma connection does not support exporting it. The live Figma link is the authoritative interactive deliverable. No HTML/Java application is included.
 
 Note: the updated page is in the previously connected SafeBuddy design, not a separately verified file titled “Safebuddy Wireframe 1”.
+
+
+## Latest regression audit
+
+233 active screens, 6 archived screens (239 total), 1,768 active navigation connections and 649 visible action placeholders. The structural audit found all 233 active screens reachable from Home, no broken destinations, no disconnected visible action placeholders, and no out-of-frame text or overlapping action placeholders.
+
+The new preference and guard-record outcomes are predefined Figma demo states, not persistent application data. A single selected preference is shown in the corresponding saved-settings and Home demonstration; unrelated routes can return to the baseline sample. The revised routes require manual Present-mode testing; no additional student or peer test result is claimed.

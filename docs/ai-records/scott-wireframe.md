@@ -134,3 +134,12 @@ ChatGPT assisted with wireframe generation, Figma connections, structural verifi
 The AI accelerated the initial wireframe creation and prototype linking. The student's refinements focused on making the design genuinely low fidelity, restoring missing questions, making navigation predictable and aligning the interactions with the revised use cases. The student remains responsible for verifying the design, addressing peer feedback and checking the assignment brief before submission.
 
 **Submission status:** Not complete until the student has recorded their own self-check, obtained two genuine teammate reviews, addressed feedback and attached any original draft evidence required by Section 2.8.
+
+
+## 9. Regression audit and targeted corrections (11 December 2026)
+
+After Scott requested a further check and correction of the identified issues, ChatGPT audited the existing Figma page and added matching saved-setting, review and Home demonstration states for Small, Large, Simple View, read-aloud, Chinese, Malay, Tamil and Extra Guidance. The Safety Helper now links to the distress response from normal and Simple View. Guard-record deletion now shows the remaining record or an empty list, depending on the selected action. Six superseded history-preference demo screens are retained in an archive section outside the active flow. The editing-canvas section overlap was corrected without replacing the existing design.
+
+**Post-change structural audit:** 233 active screens, 6 archived screens (239 total), 1,768 active navigation connections and 649 visible action placeholders. The structural audit found all 233 active screens reachable from Home, no broken destinations, no disconnected visible action placeholders, and no out-of-frame text or overlapping action placeholders.
+
+The new preference and guard-record outcomes are predefined Figma demo states, not persistent application data. A single selected preference is shown in the corresponding saved-settings and Home demonstration; unrelated routes can return to the baseline sample. The revised routes require manual Present-mode testing; no additional student or peer test result is claimed.
