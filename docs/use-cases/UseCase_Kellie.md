@@ -11,7 +11,6 @@ Scam attempts reach a PWID as a call, a message or a link, so one check covers a
 | Use Case ID | UC-03 |
 | Use Case Name | Pause & Check |
 | Primary Actor | PWID (mild–moderate support needs, age 13–60+) |
-| Secondary Actors | None. A trusted supporter is involved only if the PWID chooses Ask for help (via UC-02). |
 | Business Needs Addressed | BN1 – Protective friction at risky moments; BN2 – Simple, non-judgemental risk messages; BN4 – Privacy and agency; BN5 – Different independence and support levels |
 | Description | The PWID types or pastes a phone number, a message or a website address. For a number, the app compares it with the PWID’s safe people on the phone and spots overseas numbers pretending to be local. For a message or link, it looks for warning signs such as requests for money, OTPs or passwords, pressure, prizes and lookalike websites. It then asks a short yes/no checklist, shows a Green, Amber or Red result, and offers the safest next step. It never calls the number, opens the link or shares anything automatically. |
 
