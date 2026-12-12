@@ -115,8 +115,3 @@ Stored fields: check ID, PWID ID, type (number, message or link), masked value, 
 4. Checklist (one Yes/No question per screen)
 5. Next steps: Stop, Ask for help, Call 1799, Check the official way, Save
 6. My checks list, detail with note and outcome, delete confirmation
-
-## Demo scenarios
-
-- **Number:** a fictional call from +44 20 7946 0958. It is not in the safe people list and starts with “+” but not “+65”, so the app shows Red straight away: “This call is from overseas.”
-- **Message:** “Your parcel is waiting. Pay $1.20 within ten minutes at delivery-check.example.” The app flags an unexpected payment request, pressure to act quickly, an unverified website and possible delivery-company impersonation. It shows Red and suggests opening the delivery company’s saved app, or typing its website yourself, instead of tapping the link.
