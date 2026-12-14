@@ -121,100 +121,25 @@ Derived from the supplied use case; preferences remain local.
 
 ### First AI Prompt
 
-This feature is designed for People with Intellectual Disabilities (PWIDs) using our SafeBuddy scam protection app with MINDS. Its purpose is to help PWIDs recognise suspicious requests involving their bank accounts, money, cards, Singpass details and SIM cards, and understand how to respond safely.
+Help me generate a low-fidelity wireframe for UC-01: Personalised Safety & Accessibility Settings.
 
-Please generate the following screens and user flow:
+This feature is designed for People with Intellectual Disabilities (PWIDs) using our SafeBuddy scam protection app with MINDS. Its purpose is to allow PWIDs to personalise the app according to their accessibility needs and preferences. This is the basic flow:
 
-1. **Initial Safety Question**
-
-   Display the question: "Someone wants your account or money help?"
-
-   Provide simple options for the PWID to choose from.
-
-   Include an option to start checking the situation together.
-
-2. **Check Suspicious Activities**
-
-   Ask the PWID simple Yes/No questions, one at a time:
-
-   - Did someone ask to use your bank account or card?
-   - Did someone ask you to receive and send money?
-   - Did someone ask you to use your Singpass login or SIM card?
-   - Did they promise you money or a gift for helping?
-
-3. **Red STOP Warning**
-
-   If the PWID identifies a suspicious activity, display a red STOP warning.
-
-   Explain that someone asking to use their bank account or receive and transfer money may be trying to involve them in a money mule scam.
-
-   Tell the PWID not to proceed.
-
-   Provide clear next steps, such as [Say no] and [Get help].
-
-4. **Say No Guidance**
-
-   Display a screen titled "Say no".
-
-   Give a simple example of what the PWID can say.
-
-   Provide options such as [Block or ignore], [Tell a safe person], [Call ScamShield 1799] and [Done].
-
-   Make the recommended next action clear.
-
-5. **Ask Whether the PWID Already Did It**
-
-   Ask "Did you already do it?"
-
-   Provide [Yes] and [No] buttons.
-
-   If the PWID already shared their account, card or personal details, guide them towards getting help immediately.
-
-6. **Tell a Safe Person**
-
-   Allow the PWID to contact a trusted supporter.
-
-   Show a confirmation screen before sending the alert.
-
-   Include a preview of the information that will be shared.
-
-   Provide options to confirm or cancel.
-
-7. **Show What the Supporter Can See**
-
-   Display the exact message sent to the supporter.
-
-   Clearly explain what information is not shared.
-
-   Do not share private messages, transaction amounts, bank details or passwords.
-
-8. **Confirm Successful Alert**
-
-   Display a clear confirmation that the safe person has been notified.
-
-   Use simple and reassuring language.
-
-   Provide an option to return home or view My Guard Records.
-
-9. **Call for Help**
-
-   Include guidance for contacting the bank, police or ScamShield 1799.
-
-   Use separate screens for each option.
-
-   Include a confirmation before starting a call.
-
-   Include a screen for unsuccessful calls.
-
-10. **My Guard Records**
-
-    Allow the PWID to view their saved safety records.
-
-    Include options to open, update, filter and delete records.
-
-    Include confirmation screens after updating or deleting records.
-
-    Remind users not to save private details such as passwords, OTPs or full banking information.
+1. The PWID opens Settings from the home screen.
+2. The PWID selects “Accessibility & Support”.
+3. The app displays the available personalisation options:
+   - Text size (Small, Medium or Large).
+   - Simple View.
+   - Read-aloud assistance.
+   - Preferred language.
+   - Guidance level.
+4. The PWID adjusts the settings according to their preferences.
+5. The app displays a preview of the selected settings.
+6. The PWID reviews the changes and selects “Save Settings”.
+7. The app saves the preferences locally on the device.
+8. The app applies the selected settings across all relevant features.
+9. The app displays a confirmation message: “Your settings have been saved.”
+10. The PWID returns to the home screen.
 
 ### Reviews
 
@@ -228,34 +153,21 @@ When I tap "Tell a safe person", what will my supporter actually see, and how do
 
 ### Refined AI Prompt
 
-Help me improve the low-fidelity wireframe for UC-04: Money Mule and Account Safety Guard based on the feedback received.
+Help me improve the low-fidelity wireframe for UC-01: Personalised Safety & Accessibility Settings based on the feedback received.
 
-The current wireframe allows PWIDs to identify suspicious requests, receive safety advice, contact a safe person and manage their My Guard Records. However, users may not understand what information is shared with their supporters or know whether their help alert and Guard Record have been successfully saved.
+The current wireframe allows PWIDs to adjust their accessibility preferences, but users may not be certain how their selected settings will affect the app or whether their changes have been successfully saved and applied.
 
 Please make the following improvements:
 
-1. **Add a Message Preview Before Sending**
+1. **Improve Settings Preview**
+   Include a preview screen showing how the selected preferences will affect the app. Provide examples of different text sizes: Small, Medium and Large. Show how Simple View changes the interface by reducing unnecessary information. Include a preview of read-aloud assistance. Show how different preferred languages affect the displayed text. Demonstrate how the selected guidance level changes the instructions. Include a combined preview showing all selected preferences together.
+2. **Improve Save Confirmation**
+   After the PWID selects "Save Settings", display a clear confirmation message. Use simple wording such as "Your settings have been saved." Make it clear that the selected preferences have been applied. Provide an option to return home or continue using the app.
+3. **Show Settings Applied Across the App**
+   Include examples of how the selected preferences affect other SafeBuddy screens. Ensure that text size, Simple View, read-aloud assistance, language and guidance preferences remain consistent across relevant features.
+4. **Improve Error and Unsaved Changes Screens**
+   If saving fails, explain clearly that the settings could not be saved. Provide an option to try saving again. If the PWID leaves without saving, explain that their changes will be discarded. Provide clear options to save, discard or continue editing.
+5. **Improve Accessibility**
+   Use large buttons and readable text. Use simple and familiar words. Clearly highlight selected options. Avoid overwhelming the PWID with too many choices. Keep the navigation consistent. Make each screen's purpose clear.
 
-   When the PWID selects "Tell a safe person", display a confirmation screen. Show the exact message that will be sent to their selected supporter. Use simple language to explain the purpose of the alert. Provide [Yes, send] and [No, go back] buttons.
-
-2. **Clearly Explain What Is Not Shared**
-
-   Include a section titled "What will not be shared". Explain that private messages, transaction amounts, bank details, passwords and OTPs will not be included. Make this information easy to understand using short sentences and simple visual indicators.
-
-3. **Show What the Supporter Can See**
-
-   After the alert is sent, display a screen titled "Here's what your safe person can see". Show the exact alert message received by the supporter. Make sure it matches the preview shown before sending.
-
-4. **Improve Successful Sending Confirmation**
-
-   After sending the alert, show a clear confirmation message such as "Your safe person has been told." Include a button to return to the Money Mule and Account Safety Guard or view My Guard Records. Make it clear that the alert was successfully sent.
-
-5. **Improve My Guard Records Confirmation**
-
-   After the PWID saves an incident to My Guard Records, show a confirmation message such as "Your record has been saved." Clearly indicate that the record has been saved successfully. Provide an option to view the saved record. Do not display sensitive banking information or private details in the saved record.
-
-6. **Keep the Interface Accessible**
-
-   Use large buttons and clear labels. Use short, simple sentences. Avoid showing too many options on one screen. Make the main action visually obvious. Include clear confirmation messages after important actions.
-
-The improved wireframe should allow PWIDs to understand what information they are sharing, what their supporters can see, whether their alert was sent and whether their incident was saved successfully.
+The final wireframe should allow PWIDs to confidently personalise their accessibility settings, preview the changes, save their preferences and understand that the selected settings have been successfully applied throughout the app.

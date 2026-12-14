@@ -130,33 +130,20 @@ Help me improve the low-fidelity wireframe for UC-05 Ask the Safety Helper based
 The current wireframe contains many buttons, icons and actions, which may overwhelm PWIDs and make it difficult for them to understand what to do next. Please make the following improvements:
 
 1. **Make the User's Progress Clear**
-
    If the user needs to complete multiple steps before receiving an answer, show a simple progress indicator. Use clear labels such as "Step 1 of 2" or "Step 2 of 2". Avoid making the user feel that they must answer too many questions before receiving help. For simple topic selections, provide the safety advice immediately without unnecessary steps.
-
 2. **Simplify the Buttons**
-
    Reduce the number of buttons displayed on each screen. Avoid displaying too many actions at the same time. Make the most important action visually prominent. Place less important actions separately or under a secondary option. After showing a safety warning, clearly highlight the recommended next action.
-
 3. **Make Button Actions Clear**
-
    Use descriptive button labels so PWIDs understand what happens when they tap them. For example, explain the difference between:
-
    - [Tell my safe people]
    - [Call Scam Hotline 1799]
    - [Choose another topic]
-
    Ensure each button leads to the correct screen or action.
-
 4. **Improve Navigation**
-
    Keep the bottom navigation bar consistent. Avoid unnecessary icons or decorative elements. Use simple, recognisable icons with text labels. Ensure users can easily return to the previous screen or home screen.
-
 5. **Improve Safety Advice Screens**
-
    Keep safety advice short and easy to understand. Use consistent red STOP and amber BE CAREFUL warning indicators. After showing a warning, recommend one main action instead of presenting several equally prominent choices. Provide a clear way to get further help if the user is still unsure.
-
 6. **Maintain Accessibility**
-
    Use large buttons and readable text. Use simple and familiar words. Avoid complicated instructions. Provide enough spacing between buttons. Ensure users can understand the purpose of each screen without needing assistance.
 
 The final wireframe should feel simple, organised and reassuring. PWIDs should be able to understand their progress, identify the most important action and navigate the Scam Helper without feeling overwhelmed.

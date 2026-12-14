@@ -115,3 +115,63 @@ Stored fields: check ID, PWID ID, type (number, message or link), masked value, 
 4. Checklist (one Yes/No question per screen)
 5. Next steps: Stop, Ask for help, Call 1799, Check the official way, Save
 6. My checks list, detail with note and outcome, delete confirmation
+
+## AI Prompt Reviews
+
+### First AI Prompt
+
+Create a low-fidelity wireframe with this flow. The PWID opens Check something on the home screen and picks Number, Message or Link.
+
+1. The app shows a privacy note: “We check only this. We will not send it to anyone. Nothing is opened or called.” [OK]
+2. The PWID types or pastes the number, message or link and taps Check.
+3. The app checks it on the phone. Nothing is uploaded.
+   - **Number:** compares it with the safe people list and flags numbers that start with “+” but not “+65” as overseas.
+   - **Message or link:** looks for requests for money, bank details, passwords, OTP or NRIC; pressure or threats; unexpected prizes, jobs or returns; lookalikes of official names; shortened or unusual website addresses.
+4. The app shows the first result with an icon and one plain line, for example Amber “Be careful”: “We do not know this number.” For a message, the matching phrases are highlighted in plain words (for example “They want money fast”).
+5. The app asks only the checklist questions the check could not answer, one per screen with large Yes / No buttons (if Simple View is on: at most 2 questions; otherwise at most 4):
+   - “Were you expecting this?”
+   - “Do they want money?”
+   - “Do they want your OTP or password?”
+   - “Are they rushing or scaring you?”
+6. The PWID answers. The app raises the light when an answer shows a risk, for example Red “Stop”: “Your answers show this may be a scam. Do not send money or share details.” Answers can raise the light but never lower it.
+7. The app shows the next steps: [Stop and close] [Ask for help] [Call ScamShield 1799] and, for a message or link, [Check the official way]. A [Save to my checks] button is also shown.
+8. The PWID chooses an option, for example Save to my checks. The app saves a masked record only: type, a masked value (the last 2 digits of a number, or the website name of a link), the light colour, the warning categories and the date.
+9. The app shows “You did the right thing by checking.”
+
+### Reviews
+
+**Praga:**
+
+After I see the Amber result, the app asks more questions and the colour can change to Red. I'm not sure which colour is my final answer. It would help to show the result only after the questions, or label it "Final result". The next-steps screen also has 4–5 buttons, so I don't know which one to press first.
+
+**Scott:**
+
+The language changes are visible in the preview, but I would like to see how they affect the actual app. It would also be helpful if users could adjust their accessibility settings during a scam check.
+
+### Refined AI Prompt
+
+Help me improve the low-fidelity wireframe for UC-03: Check a Suspicious Call, Message or Link based on the feedback from Praga and Scott.
+
+The current wireframe allows PWIDs to check suspicious numbers, messages and links, answer safety checklist questions and receive a warning result. However, users may become confused when an initial Amber warning changes to Red after answering the checklist. They may also feel overwhelmed by the number of next-step buttons.
+
+Please make the following improvements:
+
+1. **Clarify Initial and Final Results:** Make it clear that the first warning is only an initial result. If more information is required, explain that the PWID needs to answer a few simple questions before receiving the final result. Show a clear progress indicator, such as "Question 1 of 3". After all required questions are answered, display a screen titled "Final result". Clearly show the final warning level: Amber "Be careful" or Red "Stop". Explain that the final result considers both the initial check and the user's answers. Ensure that answers can raise the warning level but never lower it. Do not show conflicting warning colours without explaining which one is the final result.
+2. **Simplify the Next-Step Screen:** Reduce the number of equally prominent buttons. Recommend one main action based on the final warning level. For a Red "Stop" result, make [Stop and close] or [Ask for help] the most prominent action. For an Amber "Be careful" result, make [Check the official way] or [Ask for help] the recommended action where appropriate. Keep [Call ScamShield 1799] and [Save to my checks] available as secondary options. Use simple button labels that explain what happens when tapped. Avoid overwhelming the PWID with too many choices.
+3. **Improve Accessibility During a Scam Check:** Allow the PWID to access accessibility settings without leaving the current scam-checking process. Provide options to adjust text size, Simple View, read-aloud assistance, preferred language and guidance level. Show how the selected settings affect the actual scam-checking screens, including questions, warnings and next-step buttons. Apply the selected preferences immediately to the current checking process. Preserve the information already entered and the user's progress when accessibility settings are adjusted.
+4. **Improve Accessibility Previews:** Include a realistic preview of the actual scam-checking interface. Show how text size changes the displayed questions and instructions. Show how Simple View reduces unnecessary information and buttons. Show how preferred language changes the actual text displayed. Demonstrate how read-aloud assistance and guidance level affect the checking experience.
+5. **Maintain the Existing Scam-Checking Features:** Keep the Number, Message and Link checking options. Maintain the privacy notice explaining that information is checked locally and not uploaded. Keep the existing safety checklist questions. Maintain the Amber "Be careful" and Red "Stop" warning categories. Keep the masked My Checks records and record-management features. Preserve the existing navigation and overall SafeBuddy design.
+
+**Design Requirements**
+
+- Use a low-fidelity wireframe style.
+- Use simple language suitable for PWIDs.
+- Use large buttons, readable text and clear icons.
+- Display one question per screen.
+- Make the user's progress easy to understand.
+- Clearly distinguish initial results from final results.
+- Highlight one recommended next action.
+- Keep secondary actions available without making the screen overwhelming.
+- Ensure accessibility settings work consistently throughout the scam-checking process.
+
+The improved wireframe should help PWIDs understand their final scam-checking result, know which action to take next and adjust accessibility settings whenever they need them.
