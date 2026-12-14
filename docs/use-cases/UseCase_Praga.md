@@ -154,3 +154,42 @@
 5. “Here’s what Mum can see” screen
 
 6. Location ON banner (Urgent Help)
+
+## AI Prompt Reviews
+
+### First AI Prompt
+
+Help me generate a low-fidelity wireframe. This is the basic flow:
+
+1. The PWID taps “Get Help”.
+2. The app shows three large options with icons:
+   - Call my supporter
+   - Message my supporter
+   - Call Scam Hotline
+3. The PWID selects “Message my supporter”.
+4. The app shows the list of approved supporters (photo + name, e.g. “Mum”).
+5. The PWID selects a supporter.
+6. The app asks for confirmation in plain words: “Send help message to Mum?” [Yes] [No]
+7. The PWID taps Yes.
+8. The app sends a redacted alert to the supporter, e.g. “Alex needs help with an unknown number.” (No message contents, chat history or full phone number are shared.)
+9. The app shows a “Here’s what Mum can see” screen with the exact alert text.
+10. The app saves the help request in the PWID’s check history.
+11. The app shows: “Mum has been told. You did the right thing.” with a button to return home.
+
+### Reviews
+
+**Scott's Review:**
+
+After saving the accessibility settings, I’m not sure if the selected preferences have actually been applied to the app.
+
+**Yu Heng's Review:**
+
+It would be helpful to add clearer confirmation messages when adding trusted supporters or requesting help, so PWIDs know whether their actions were successful. They should also be able to understand what information is being shared with their supporters.
+
+### Refined AI Prompt
+
+Help me improve the low-fidelity wireframe for the Request Help from Trusted Supporter feature.
+
+Based on the feedback, improve the confirmation and feedback screens to ensure PWIDs understand whether their help requests have been successfully sent.
+Include a screen showing exactly what information will be shared with the selected supporter. Use simple language, large buttons and clear visual indicators to communicate successful requests, unsuccessful requests and pending responses.
+Also ensure that the process of adding or selecting trusted supporters provides clear confirmation so PWIDs know which supporters are approved and available to contact.
