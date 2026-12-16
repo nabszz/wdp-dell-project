@@ -80,7 +80,7 @@ svg.i { width: 1.3em; height: 1.3em; stroke: currentColor; fill: none; stroke-wi
 
 /* ---------- Tab bar ---------- */
 #tabbar {
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(6, 1fr);
   margin: 0 calc(12px + env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
   padding: 8px;
   background: #fff; border-radius: 26px;
@@ -550,3 +550,30 @@ html[data-size="3"] .tab { font-size: .55em; }
 .page-top { flex-wrap: wrap; }
 html[data-size="3"] .hero .urgent { font-size: 1.9em; }
 html[data-size="3"] .hero .need { font-size: 1.3em; }
+
+
+/* UC-01: Personalised Safety & Accessibility Settings */
+#tabbar .tab { min-width: 0; }
+.a11y-preview {
+  margin: 16px 0; padding: 24px;
+  background: var(--blue-soft); border-radius: 18px;
+  border: 2px solid var(--line);
+}
+.a11y-preview p { margin: 12px 0; }
+.a11y-preview.a11y-simple { padding: 30px; }
+.a11y-preview.a11y-simple p { font-weight: 800; line-height: 1.5; }
+.check-privacy { margin: 12px 0; background: var(--yellow); }
+.check-privacy[hidden] { display: none; }
+.check-privacy p { font-size: .9em; margin: 8px 0 14px; }
+.check-privacy .btn { min-height: 48px; }
+html[data-simple] .qc-grid.std, html[data-simple] .section-h.std { display: none; }
+html[data-simple] .check-card .seg button { min-height: 65px; }
+html[data-simple] .btn { min-height: 70px; }
+html[data-simple] .a11y-preview { font-weight: 700; }
+html[data-view="web"] #tabbar { overflow-y: auto; }
+html[data-view="web"] #tabbar .tab { min-height: 49px; }
+@media (max-width: 499px) {
+  #tabbar { padding: 6px 2px; gap: 0; }
+  .tab { font-size: .60em; padding-inline: 0; }
+  .tab svg.i { width: 23px; height: 23px; }
+}
