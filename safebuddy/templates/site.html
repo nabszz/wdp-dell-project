@@ -43,6 +43,7 @@
     <a class="brand" href="{{ url_for('site') }}"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="" width="32" height="32" /> SafeBuddy</a>
     <nav aria-label="Website">
       <a href="#helps">How it helps</a>
+      <a href="#accessibility">Accessibility &amp; Settings</a>
       <a href="#data">Data</a>
       <a href="#values">Values</a>
       <a href="#partners">Partners</a>
@@ -162,6 +163,26 @@
         <article class="card need"><span class="tag">BN4</span><h3>Privacy and choice</h3><p>Checks stay on the phone. Alerts share the minimum. You can pause sharing anytime.</p></article>
         <article class="card need"><span class="tag">BN5</span><h3>Different support levels</h3><p>Bigger text, Simple View, a first-time guide and practice at your own pace.</p></article>
       </div>
+    </section>
+
+
+    <section id="accessibility" class="band" aria-labelledby="accessibility-h">
+      <h2 id="accessibility-h">Accessibility &amp; Settings</h2>
+      <p class="lead small">Choose how SafeBuddy looks and supports you. These settings are saved on your device, and are not shared with trusted supporters.</p>
+      <div class="cards three">
+        <article class="card"><span class="ico" aria-hidden="true">Aa</span><h3>Text size</h3><p>Choose Small, Medium or Large text so that instructions are easier to read.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">👁️</span><h3>Simple View</h3><p>Show fewer choices, shorter instructions and larger buttons, while keeping safety warnings.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🔊</span><h3>Read-aloud assistance</h3><p>Listen to supported warnings and questions in your chosen language when requested.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🌐</span><h3>Language</h3><p>English, 中文, Bahasa Melayu and தமிழ் are supported. Some translations and voices may vary by device.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🧭</span><h3>Guidance level</h3><p>Choose Standard or Extra Guidance for more step-by-step reminders.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🔒</span><h3>Preview, save or reset</h3><p>See how your choices look first, save them locally or reset them with confirmation.</p></article>
+      </div>
+      <div class="cta" style="margin-top:24px">
+        <a class="btn" href="{{ url_for('home') }}#accessibility">Open Accessibility &amp; Support</a>
+        <a class="btn ghost" href="{{ url_for('home') }}">Open Pause &amp; Check</a>
+      </div>
+      <h3 style="margin-top:30px">Pause &amp; Check — calls, messages and links</h3>
+      <p class="lead small">An unknown caller check is part of one shared Pause &amp; Check flow. Choose Number, Message or Link, acknowledge the privacy note, check on your device and follow an easy safety checklist. You are always the person who chooses whether to ask for help.</p>
     </section>
 
     <section id="data" class="band" aria-labelledby="data-h">
