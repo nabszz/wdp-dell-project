@@ -4,6 +4,12 @@ Author: Kellie | Project: WDP – Scam Protection App for MINDS (PWIDs)
 
 Scam attempts reach a PWID as a call, a message or a link, so one check covers all three. The PWID picks what to check, the app looks for warning signs on the phone, asks only the questions it still needs, and shows a Green, Amber or Red result with the safest next step.
 
+> **Combined scope (December 2026):** The earlier standalone **Check an Unknown Caller** journey has been incorporated into Kellie's **UC-03 Pause & Check**, specifically its **Number** path. It is **not a separate numbered use case**. Scott's independent **UC-01** is now **Personalised Safety & Accessibility Settings** (text size, Simple View, language, read-aloud and guidance level), which UC-03 uses when presenting its results and checklist.
+
+### Integration with Scott's previous caller-check journey
+
+The same **Check something** entry point now offers **Number / Message / Link** tabs. Number uses locally stored trusted contacts, detects an unknown caller and possible overseas prefix, displays a Green/Amber/Red explanation without claiming an unknown caller is safe, and asks short Yes/No or **I'm not sure** questions before showing next steps. The user can **Stop and close**, **Ask for help** (UC-02, only after confirmation), or **Save a masked check**. No number is dialled and no information is shared automatically. This consolidates the earlier caller-check function with Kellie's message/link checks without duplicating ownership or a separate screen flow.
+
 ## Use case details
 
 | Field | Details |
