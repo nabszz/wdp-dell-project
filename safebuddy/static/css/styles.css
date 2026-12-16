@@ -577,3 +577,18 @@ html[data-view="web"] #tabbar .tab { min-height: 49px; }
   .tab { font-size: .60em; padding-inline: 0; }
   .tab svg.i { width: 23px; height: 23px; }
 }
+
+/* UC-01 saved state: compact chips clearly distinguish persisted choices from the draft preview. */
+.settings-feature { background: var(--blue-soft); border-color: var(--blue); }
+.settings-feature h2 { margin: 0 0 8px; font-size: 1.15em; }
+.settings-feature p { margin: 6px 0 12px; }
+.settings-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+.settings-chip { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px; background: #fff; color: var(--ink-strong); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; font-size: .82em; }
+.settings-chip b { font-weight: 800; }
+.a11y-preview[lang="zh"], .a11y-preview[lang="ta"] { line-height: 1.65; }
+.a11y-preview.a11y-simple { font-weight: 700; border-width: 3px; }
+@media (max-width: 560px) {
+  .settings-summary { gap: 6px; }
+  .settings-chip { width: 100%; font-size: .9em; }
+  .settings-feature { padding: 16px; }
+}
