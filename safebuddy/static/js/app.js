@@ -19,6 +19,7 @@
   let route = location.hash === "#accessibility" ? "accessibility" : S.onboarded ? "home" : "onboarding";
   let accessibilityDraft = null;
   let accessibilityResetPrompt = false;
+  let accessibilityNotice = "";
   let checkPrivacyAcknowledged = false;
   let obStep = 0;
   let chatLog = [];
@@ -35,7 +36,7 @@
   wide.addEventListener("change", () => render()); // { view: "play" | "stars", topic, phase, risky, choice, stars }
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} setLangCookie(); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); setLangCookie(); return true; } catch { return false; } }
   // The Jinja pages read the language from this cookie. It holds nothing else.
   function setLangCookie() { document.cookie = `lang=${S.lang}; path=/; max-age=31536000; SameSite=Lax`; }
 
@@ -110,18 +111,18 @@
 
   // Privacy cue: before the first read-aloud, remind the user that others may hear.
   let cued = false;
-  function speak(text, btn) {
+  function speak(text, btn, language = S.lang) {
     if (!cued && "speechSynthesis" in window) {
       cued = true;
       if (!btn) return toast("🎧 " + t("privacyCue"));
       return openSheet(`<h2>🎧 ${esc(t("privacyCue"))}</h2><div class="stack" style="margin-top:14px">
-        <button class="btn" data-close data-hear="${esc(text)}">${esc(t("listenNow"))}</button>
+        <button class="btn" data-close data-hear="${esc(text)}" data-hear-lang="${esc(language)}">${esc(t("listenNow"))}</button>
         <button class="btn ghost" data-close>${esc(t("no"))}</button></div>`);
     }
     if (!("speechSynthesis" in window)) return toast(t("voiceMissing"));
     speechSynthesis.cancel();
     document.querySelectorAll(".say.speaking").forEach((b) => b.classList.remove("speaking"));
-    const code = LANGS[S.lang].voice;
+    const code = (LANGS[language] || LANGS.en).voice;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = code;
     u.rate = 0.85; // slower, clearer speech
@@ -174,7 +175,7 @@
   }
 
   // ---------- Router ----------
-  function go(r) { botOpen = false; if (r === "home") help = null; if (r !== "learn") practice = null; if (r === "accessibility" && route !== "accessibility") accessibilityDraft = { size: S.size, lang: S.lang, autoRead: S.autoRead, simpleView: !!S.simpleView, guidance: S.guidance || "standard" }; if (r !== "accessibility") { accessibilityDraft = null; accessibilityResetPrompt = false; } route = r; render(); if (r === "home") loadAccount(); }
+  function go(r) { botOpen = false; if (r === "home") help = null; if (r !== "learn") practice = null; if (r === "accessibility" && route !== "accessibility") { accessibilityDraft = { size: S.size, lang: S.lang, autoRead: S.autoRead, simpleView: !!S.simpleView, guidance: S.guidance || "standard" }; accessibilityNotice = ""; } if (r !== "accessibility") { accessibilityDraft = null; accessibilityResetPrompt = false; } route = r; render(); if (r === "home") loadAccount(); }
 
   let shownRoute = null;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -234,7 +235,7 @@
     if (hidden) return;
     const tabs = [["home", "home"], ["people", "users"], ["chat", "chat"], ["learn", "learn"], ["me", "me"]];
     bar.innerHTML = tabs.map(([r, ic]) =>
-      `<button class="tab" data-go="${r}" ${route === r ? 'aria-current="page"' : ""}>${icon(ic)}<span>${esc(r === "accessibility" ? "Accessibility" : r === "me" ? t("me_title") : t("nav_" + r))}</span></button>`).join("");
+      `<button class="tab" data-go="${r}" ${route === r || (r === "me" && route === "accessibility") ? 'aria-current="page"' : ""}>${icon(ic)}<span>${esc(r === "accessibility" ? "Accessibility" : r === "me" ? t("me_title") : t("nav_" + r))}</span></button>`).join("");
   }
 
   // ---------- Home ----------
@@ -377,7 +378,7 @@
 
   // Safety checklist: one yes/no question at a time. A "yes" stops straight away.
   function checklist(category, n = 1, raise) {
-    const checklistLimit = S.simpleView ? 2 : 3;
+    const checklistLimit = (S.simpleView || account.user?.support_level === "simple") ? 2 : 3;
     const end = n === 0 || n > checklistLimit;
     const text = n === 0 ? t("cl_red") : end ? t("cl_amber") : t("cl" + n);
     openSheet(`<div class="title-row"><h2 style="flex:1">${end ? (n === 0 ? "🛑" : "⏸️") : n + " / " + checklistLimit} ${esc(text)}</h2>${sayBtn(text)}</div>
@@ -890,106 +891,121 @@
     return read;
   }
 
-  // ---------- Me / settings ----------
+
+  // ---------- Settings and Accessibility (UC-01) ----------
+  const settingsValues = (p) => [
+    ["Text size", ["Small", "Medium", "Large"][(+p.size || 1)-1] || "Small"],
+    ["Simple View", p.simpleView ? "On" : "Off"],
+    ["Read-aloud", p.autoRead ? "On" : "Off"],
+    ["Language", LANGS[p.lang]?.label || "English"],
+    ["Guidance", p.guidance === "extra" ? "Extra Guidance" : "Standard"],
+  ];
+  const settingsSummary = (p) =>
+    settingsValues(p).map(([k,v])=>'<span class="settings-chip"><b>'+esc(k)+':</b> '+esc(v)+'</span>').join("");
+  const exampleWarnings = {
+    en: ["Stop. This may be a scam. Ask a safe person.", "Stop. This may be a scam. Do not send money. Hang up and ask someone you trust."],
+    zh: ["停一停。这可能是诈骗。请向信任的人求助。", "停一停。这可能是诈骗。不要转账。挂断电话，并向信任的人求助。"],
+    ms: ["Berhenti. Ini mungkin penipuan. Minta bantuan orang yang anda percayai.", "Berhenti. Ini mungkin penipuan. Jangan hantar wang. Tamatkan panggilan dan minta bantuan orang yang anda percayai."],
+    ta: ["நிறுத்துங்கள். இது மோசடியாக இருக்கலாம். நம்பகமான ஒருவரிடம் உதவி கேளுங்கள்.", "நிறுத்துங்கள். இது மோசடியாக இருக்கலாம். பணம் அனுப்பாதீர்கள். அழைப்பை முடித்து, நம்பகமான ஒருவரிடம் உதவி கேளுங்கள்."],
+  };
+  const a11yLabel = {
+    en: { title:"Accessibility & Support", sample:"Example warning", choose:"Change how SafeBuddy helps you." },
+    zh: { title:"无障碍与辅助设置", sample:"警告示例", choose:"选择适合您的辅助设置。" },
+    ms: { title:"Kebolehcapaian & Sokongan", sample:"Contoh amaran", choose:"Pilih cara SafeBuddy membantu anda." },
+    ta: { title:"அணுகல்தன்மை மற்றும் உதவி", sample:"எச்சரிக்கை எடுத்துக்காட்டு", choose:"SafeBuddy உங்களுக்கு எப்படி உதவ வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்." },
+  };
+
   function viewMe(el) {
     el.innerHTML = `
       <div class="title-row"><h1>${esc(t("me_title"))}</h1>${sayBtn(t("me_title"))}</div>
-      <button class="btn" data-go="accessibility" type="button" style="margin:12px 0">♿ Accessibility &amp; Support →</button>
       <div class="stack" style="margin-top:16px">
-        <div class="card">
-          <label class="field">${esc(t("yourName"))}<input id="nameIn" value="${esc(S.name)}" autocomplete="given-name" /></label>
+        <div class="card settings-feature">
+          <h2>Accessibility &amp; Support</h2>
+          <p>Make SafeBuddy easier to read, understand and use.</p>
+          <div class="settings-summary">${settingsSummary(S)}</div>
+          <button class="btn" type="button" data-go="accessibility">Open Accessibility &amp; Support</button>
         </div>
-        <div class="card">
-          <div class="title-row"><h2 style="font-size:1.1em;flex:1">${icon("globe")} ${esc(t("language"))}</h2></div>
-          <div class="seg cols-2" style="margin-top:10px">
-            ${Object.entries(LANGS).map(([k, v]) => `<button data-lang="${k}" aria-pressed="${S.lang === k}">${esc(v.label)}</button>`).join("")}
-          </div>
+        <div class="card"><label class="field">${esc(t("yourName"))}<input id="nameIn" value="${esc(S.name)}" autocomplete="given-name" /></label></div>
+        <div class="card stack"><h2>Privacy &amp; Check History</h2>
+          ${account.user ? '<a class="btn ghost" href="/checks">My Checks</a><a class="btn ghost" href="/supporters">Safe People &amp; Sharing</a>' : '<p class="sub">Sign in if you want to save and review your own checks.</p>'}
         </div>
-        <div class="card">
-          <div class="title-row"><h2 style="font-size:1.1em;flex:1">Aa ${esc(t("textSize"))}</h2></div>
-          <div class="seg cols-3" style="margin-top:10px">
-            ${[1, 2, 3].map((n) => `<button data-size="${n}" aria-pressed="${S.size === n}" style="font-size:${0.85 + n * 0.12}em">${esc(t("size_" + n))}</button>`).join("")}
-          </div>
-        </div>
-        <div class="card switch">
-          <span style="flex:1;font-weight:700;color:var(--ink-strong)">${icon("speaker")} ${esc(t("autoRead"))}</span>
-          <button class="toggle" role="switch" id="autoRead" aria-checked="${S.autoRead}" aria-label="${esc(t("autoRead"))}"></button>
-        </div>
-        <div class="card stack"><h2 style="font-size:1.1em">🔒 ${esc(t("account"))}</h2>
-          ${account.admin ? `<a class="btn" href="/admin">🛠️ Admin</a>` : account.user
+        <div class="card stack"><h2>${esc(t("account"))}</h2>
+          ${account.admin ? '<a class="btn" href="/admin">Admin</a>' : account.user
             ? [["checks", "m_checks"], ["supporters", "m_supporters"], ["alerts", "m_alerts"], ["profile", "m_profile"]].map(([u, k]) => `<a class="btn ghost" href="/${u}">${esc(t(k))}</a>`).join("")
             : `<a class="btn" href="/login">${esc(t("signIn"))}</a>`}
         </div>
         <button class="btn ghost" id="tutorial">${esc(t("tutorial"))}</button>
       </div>
-      <p class="credit">Draft · colours &amp; fonts follow MINDS (minds.org.sg) · 中文 / Melayu / தமிழ் need native review</p>`;
-
-    $("#nameIn", el).addEventListener("input", (e) => { S.name = e.target.value; save(); });
-    $("#autoRead", el).addEventListener("click", () => { S.autoRead = !S.autoRead; save(); render(); });
+      <p class="credit">Translation drafts in 中文 / Melayu / தமிழ் require native-speaker review.</p>`;
+    $("#nameIn", el).addEventListener("change", (e) => { const prev=S.name; S.name=e.target.value.trim(); if(!save()){S.name=prev; toast("Could not save your name. Try again.");} });
     $("#tutorial", el).addEventListener("click", () => { obStep = 1; go("onboarding"); });
     return t("me_title");
   }
 
-
-  // UC-01 — Personalised Safety & Accessibility Settings.
-  // Changes remain in a draft until the user chooses Save Settings.
+  // Draft controls never change the live interface until Save Settings is tapped.
   function viewAccessibility(el) {
     if (!accessibilityDraft) {
-      accessibilityDraft = { size: S.size, lang: S.lang, autoRead: S.autoRead, simpleView: !!S.simpleView, guidance: S.guidance || "standard" };
+      accessibilityDraft = { size:S.size, lang:S.lang, autoRead:S.autoRead, simpleView:!!S.simpleView, guidance:S.guidance||"standard" };
     }
-    const a = accessibilityDraft;
-    const select = (label, attribute, value, selected) => `<button type="button" ${attribute}="${esc(String(value))}" aria-pressed="${!!selected}">${esc(label)}</button>`;
-    const previewScale = [0, 1, 1.15, 1.3][+a.size] || 1;
-    const previewLabel = a.guidance === "extra"
-      ? "Stop. This may be a scam. Do not send money. Hang up and contact the real organisation or a safe person."
-      : "Stop. This may be a scam. Ask a safe person.";
-    const resetBlock = accessibilityResetPrompt
-      ? `<div class="card stack" role="alertdialog" aria-label="Reset settings confirmation">
-          <h2>Reset to Default?</h2><p>Your saved accessibility choices will be replaced. Nothing changes until you confirm.</p>
-          <button class="btn" type="button" data-a11y-action="reset-yes">Yes, reset</button>
-          <button class="btn ghost" type="button" data-a11y-action="reset-no">No, keep settings</button>
-        </div>`
-      : "";
-    el.innerHTML = `
-      <div class="title-row"><h1>Accessibility &amp; Support</h1>${sayBtn("Accessibility and support settings")}</div>
-      <p class="sub">Choose what works for you. Preview changes, then save. Settings stay on this device and are never sent to supporters.</p>
+    const a=accessibilityDraft, dict=a11yLabel[a.lang]||a11yLabel.en;
+    const sample=(exampleWarnings[a.lang]||exampleWarnings.en)[a.guidance==="extra"?1:0];
+    const select=(label,attribute,value,selected)=>
+      `<button type="button" ${attribute}="${esc(String(value))}" aria-pressed="${!!selected}">${esc(label)}</button>`;
+    const previewScale=[0,1,1.15,1.3][+a.size]||1;
+    const resetBlock=accessibilityResetPrompt ? `
+      <div class="card stack" role="group" aria-label="Reset settings confirmation">
+        <h2>Reset to Default?</h2><p>Your saved settings will return to the defaults. Nothing changes unless you confirm.</p>
+        <button class="btn" type="button" data-a11y-action="reset-yes">Yes, reset</button>
+        <button class="btn ghost" type="button" data-a11y-action="reset-no">No, keep settings</button>
+      </div>`: "";
+    el.innerHTML=`
+      <div class="title-row"><h1>${esc(dict.title)}</h1>${sayBtn(dict.title)}</div>
+      <p class="sub">${esc(dict.choose)} Preview first, then tap Save. Your choices stay on this device.</p>
+      ${accessibilityNotice ? `<div class="flash ok" role="status">${esc(accessibilityNotice)}</div>` : ""}
+      <div class="card settings-feature">
+        <h2>Current saved settings</h2>
+        <div class="settings-summary" id="savedSettingsSummary">${settingsSummary(S)}</div>
+      </div>
       <div class="stack">
-        <div class="card"><h2>Text size</h2><p class="sub">Make words easier to read.</p>
+        <div class="card"><h2>Text size</h2><p class="sub">Make the words easier to read.</p>
           <div class="seg cols-3">
-            ${select("Small", "data-a11y-size", 1, +a.size === 1)}
-            ${select("Medium", "data-a11y-size", 2, +a.size === 2)}
-            ${select("Large", "data-a11y-size", 3, +a.size === 3)}
+            ${select("Small","data-a11y-size",1,+a.size===1)}
+            ${select("Medium","data-a11y-size",2,+a.size===2)}
+            ${select("Large","data-a11y-size",3,+a.size===3)}
           </div></div>
-        <div class="card"><h2>Simple View</h2><p class="sub">Shorter instructions, bigger buttons and fewer choices. Essential warnings stay visible.</p>
+        <div class="card"><h2>Simple View</h2><p class="sub">Larger buttons, fewer choices, and shorter instructions. Essential safety warnings remain.</p>
           <div class="seg cols-2">
-            ${select("Off", "data-a11y-simple", false, !a.simpleView)}
-            ${select("On", "data-a11y-simple", true, !!a.simpleView)}
+            ${select("Off","data-a11y-simple",false,!a.simpleView)}
+            ${select("On","data-a11y-simple",true,!!a.simpleView)}
           </div></div>
-        <div class="card"><h2>Read-aloud assistance</h2><p class="sub">Listen to instructions and warnings. Use headphones in public.</p>
+        <div class="card"><h2>Read-aloud assistance</h2><p class="sub">Choose whether supported screens are read aloud automatically.</p>
           <div class="seg cols-2">
-            ${select("Off", "data-a11y-read", false, !a.autoRead)}
-            ${select("On", "data-a11y-read", true, !!a.autoRead)}
+            ${select("Off","data-a11y-read",false,!a.autoRead)}
+            ${select("On","data-a11y-read",true,!!a.autoRead)}
           </div></div>
         <div class="card"><h2>Preferred language</h2>
           <div class="seg cols-2">
-            ${Object.entries(LANGS).map(([code, info]) => select(info.label, "data-a11y-lang", code, a.lang === code)).join("")}
+            ${Object.entries(LANGS).map(([code,info])=>select(info.label,"data-a11y-lang",code,a.lang===code)).join("")}
           </div></div>
-        <div class="card"><h2>Guidance level</h2><p class="sub">Choose how much help appears on screen.</p>
+        <div class="card"><h2>Guidance level</h2><p class="sub">Extra Guidance adds reminders when a check finds a risk.</p>
           <div class="seg cols-2">
-            ${select("Standard", "data-a11y-guidance", "standard", a.guidance === "standard")}
-            ${select("Extra Guidance", "data-a11y-guidance", "extra", a.guidance === "extra")}
+            ${select("Standard","data-a11y-guidance","standard",a.guidance==="standard")}
+            ${select("Extra Guidance","data-a11y-guidance","extra",a.guidance==="extra")}
           </div></div>
-        <div class="card"><h2>Preview your settings</h2>
-          <div class="a11y-preview ${a.simpleView ? "a11y-simple" : ""}" style="font-size:${previewScale}em">
-            <b>Example warning</b><p>${esc(previewLabel)}</p>
-            ${a.simpleView ? '<span class="chip">Simple View on</span>' : ""}
+        <div class="card"><h2>Preview your changes</h2>
+          <div class="settings-summary">${settingsSummary(a)}</div>
+          <div class="a11y-preview ${a.simpleView?"a11y-simple":""}" lang="${esc(a.lang)}" style="font-size:${previewScale}em">
+            <b>${esc(dict.sample)}</b>
+            <p>${esc(sample)}</p>
+            ${a.simpleView?'<span class="chip">Simple View ON</span>':""}
           </div>
-          <p class="sub">Preview only. Nothing is changed until you save.</p>
+          <button class="btn ghost" type="button" data-a11y-action="preview-read">🔊 Hear this sample</button>
+          <p class="sub">Preview only. The rest of SafeBuddy will not change until you save.</p>
         </div>
         ${resetBlock}
         <button class="btn" type="button" data-a11y-action="save">Save Settings</button>
         <button class="btn ghost" type="button" data-a11y-action="reset">Reset to Default</button>
-        <button class="btn ghost" type="button" data-a11y-action="cancel">Cancel (keep saved settings)</button>
+        <button class="btn ghost" type="button" data-a11y-action="cancel">Cancel — Keep Saved Settings</button>
       </div>`;
     return null;
   }
@@ -1065,30 +1081,39 @@
     if (d.a11yRead) { accessibilityDraft.autoRead = d.a11yRead === "true"; return render(); }
     if (d.a11yLang) { accessibilityDraft.lang = d.a11yLang; return render(); }
     if (d.a11yGuidance) { accessibilityDraft.guidance = d.a11yGuidance; return render(); }
+
+    if (d.a11yAction === "preview-read") {
+      if (!accessibilityDraft) return;
+      const sample=(exampleWarnings[accessibilityDraft.lang]||exampleWarnings.en)[accessibilityDraft.guidance==="extra"?1:0];
+      return speak(sample, null, accessibilityDraft.lang);
+    }
     if (d.a11yAction === "save") {
       if (!accessibilityDraft) return;
+      const previous={...S};
       Object.assign(S, accessibilityDraft);
-      save();
-      accessibilityResetPrompt = false;
-      go("accessibility");
-      toast("Your settings have been saved.");
+      if (!save()) { S=previous; toast("Settings could not be saved. Try again."); return; }
+      accessibilityResetPrompt=false;
+      accessibilityNotice="Your settings have been saved.";
+      accessibilityDraft={size:S.size,lang:S.lang,autoRead:S.autoRead,simpleView:!!S.simpleView,guidance:S.guidance||"standard"};
+      render();
       return;
     }
-    if (d.a11yAction === "reset") { accessibilityResetPrompt = true; return render(); }
-    if (d.a11yAction === "reset-no") { accessibilityResetPrompt = false; return render(); }
+    if (d.a11yAction === "reset") { accessibilityResetPrompt=true; return render(); }
+    if (d.a11yAction === "reset-no") { accessibilityResetPrompt=false; return render(); }
     if (d.a11yAction === "reset-yes") {
-      Object.assign(S, { size: 1, lang: "en", autoRead: false, simpleView: false, guidance: "standard" });
-      save();
-      accessibilityDraft = null;
-      accessibilityResetPrompt = false;
-      go("accessibility");
-      toast("Default settings restored.");
+      const previous={...S};
+      Object.assign(S, {size:1,lang:"en",autoRead:false,simpleView:false,guidance:"standard"});
+      if (!save()) { S=previous; toast("Could not reset settings. Try again."); return; }
+      accessibilityDraft={size:S.size,lang:S.lang,autoRead:S.autoRead,simpleView:!!S.simpleView,guidance:S.guidance};
+      accessibilityResetPrompt=false;
+      accessibilityNotice="Default settings restored.";
+      render();
       return;
     }
     if (d.a11yAction === "cancel") { go("me"); return; }
     if (d.say != null) return speak(d.say, el);
     if (d.viewSet) { S.view = d.viewSet; save(); viewSwitch(); return render(); }
-    if ("close" in d && el.closest(".sheet")) { closeSheet(); if (d.hear) speak(d.hear); return; }
+    if ("close" in d && el.closest(".sheet")) { closeSheet(); if (d.hear) speak(d.hear, null, d.hearLang || S.lang); return; }
     if (d.go === "alert") return startHelp("call");
     if (d.go) return go(d.go);
     if (d.checktab) { checkTab = d.checktab; const top = $("#screen").scrollTop; render(); $("#screen").scrollTop = top; return; }
