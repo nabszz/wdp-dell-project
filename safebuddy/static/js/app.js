@@ -234,7 +234,7 @@
     if (hidden) return;
     const tabs = [["home", "home"], ["people", "users"], ["chat", "chat"], ["learn", "learn"], ["me", "me"], ["accessibility", "globe"]];
     bar.innerHTML = tabs.map(([r, ic]) =>
-      `<button class="tab" data-go="${r}" ${route === r ? 'aria-current="page"' : ""}>${icon(ic)}<span>${esc(t("nav_" + r))}</span></button>`).join("");
+      `<button class="tab" data-go="${r}" ${route === r ? 'aria-current="page"' : ""}>${icon(ic)}<span>${esc(r === "accessibility" ? "Accessibility" : r === "me" ? t("me_title") : t("nav_" + r))}</span></button>`).join("");
   }
 
   // ---------- Home ----------
