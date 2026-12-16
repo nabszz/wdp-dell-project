@@ -9,3 +9,10 @@ Grayscale contact sheets captured directly from the current Figma file on 16 Dec
 - ![UC-04 Money Mule](UC04-Nabila-Money-Mule.png)
 - ![UC-05 Cat Ranger](UC05-YuHeng-Helper.png)
 - ![Shared learning](Shared-Learning.png)
+
+## Detailed accessibility views
+
+- ![Settings overview with saved preference summary](Settings-Overview.png)
+- ![Saved-settings confirmation and preferences](Saved-Settings-Confirmation.png)
+
+These show the updated alignment of the five saved accessibility settings inside the Settings card.
