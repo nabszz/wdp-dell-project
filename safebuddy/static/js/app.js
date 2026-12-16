@@ -232,7 +232,7 @@
     const hidden = route === "onboarding" || route === "alert";
     bar.classList.toggle("hidden", hidden);
     if (hidden) return;
-    const tabs = [["home", "home"], ["people", "users"], ["chat", "chat"], ["learn", "learn"], ["me", "me"], ["accessibility", "globe"]];
+    const tabs = [["home", "home"], ["people", "users"], ["chat", "chat"], ["learn", "learn"], ["me", "me"]];
     bar.innerHTML = tabs.map(([r, ic]) =>
       `<button class="tab" data-go="${r}" ${route === r ? 'aria-current="page"' : ""}>${icon(ic)}<span>${esc(r === "accessibility" ? "Accessibility" : r === "me" ? t("me_title") : t("nav_" + r))}</span></button>`).join("");
   }
