@@ -114,7 +114,6 @@
   function speak(text, btn, language = S.lang) {
     if (!cued && "speechSynthesis" in window) {
       cued = true;
-      if (!btn) return toast("🎧 " + t("privacyCue"));
       return openSheet(`<h2>🎧 ${esc(t("privacyCue"))}</h2><div class="stack" style="margin-top:14px">
         <button class="btn" data-close data-hear="${esc(text)}" data-hear-lang="${esc(language)}">${esc(t("listenNow"))}</button>
         <button class="btn ghost" data-close>${esc(t("no"))}</button></div>`);
@@ -1076,11 +1075,11 @@
     if (!el) return;
     const d = el.dataset;
 
-    if (d.a11ySize) { accessibilityDraft.size = Number(d.a11ySize); return render(); }
-    if (d.a11ySimple) { accessibilityDraft.simpleView = d.a11ySimple === "true"; return render(); }
-    if (d.a11yRead) { accessibilityDraft.autoRead = d.a11yRead === "true"; return render(); }
-    if (d.a11yLang) { accessibilityDraft.lang = d.a11yLang; return render(); }
-    if (d.a11yGuidance) { accessibilityDraft.guidance = d.a11yGuidance; return render(); }
+    if (d.a11ySize) { accessibilityNotice=""; accessibilityDraft.size = Number(d.a11ySize); return render(); }
+    if (d.a11ySimple) { accessibilityNotice=""; accessibilityDraft.simpleView = d.a11ySimple === "true"; return render(); }
+    if (d.a11yRead) { accessibilityNotice=""; accessibilityDraft.autoRead = d.a11yRead === "true"; return render(); }
+    if (d.a11yLang) { accessibilityNotice=""; accessibilityDraft.lang = d.a11yLang; return render(); }
+    if (d.a11yGuidance) { accessibilityNotice=""; accessibilityDraft.guidance = d.a11yGuidance; return render(); }
 
     if (d.a11yAction === "preview-read") {
       if (!accessibilityDraft) return;
