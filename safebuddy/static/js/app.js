@@ -14,9 +14,12 @@
   // phone starts fresh and never sees the last person's data.
   const KEY = "safebuddy:v1:" + (document.documentElement.dataset.uid || "guest");
   try { localStorage.removeItem("safebuddy:v1"); } catch {} // old shared copy from before accounts were separate
-  const defaults = { onboarded: false, lang: "en", name: "", size: 1, autoRead: false, contacts: [], practice: {} };
+  const defaults = { onboarded: false, lang: "en", name: "", size: 1, autoRead: false, simpleView: false, guidance: "standard", contacts: [], practice: {} };
   let S = { ...defaults, ...load() };
-  let route = S.onboarded ? "home" : "onboarding";
+  let route = location.hash === "#accessibility" ? "accessibility" : S.onboarded ? "home" : "onboarding";
+  let accessibilityDraft = null;
+  let accessibilityResetPrompt = false;
+  let checkPrivacyAcknowledged = false;
   let obStep = 0;
   let chatLog = [];
   let account = { user: null, supporters: [], lessons: [], csrf: "", admin: false };
@@ -88,7 +91,7 @@
       if (account.user && !S.name) { S.name = account.user.name; save(); } // a new account starts with the name it signed up with
       if (!account.admin && S.view) { delete S.view; save(); applyView(); }
       viewSwitch();
-      const simple = !!account.user && account.user.support_level === "simple";
+      const simple = !!S.simpleView || (!!account.user && account.user.support_level === "simple");
       document.documentElement.toggleAttribute("data-simple", simple);
       if (["home", "me"].includes(route) && !$("#modal-root").innerHTML && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName) && !$("#checkResult")?.innerHTML && changed) render();
     } catch { /* offline */ }
@@ -171,19 +174,20 @@
   }
 
   // ---------- Router ----------
-  function go(r) { botOpen = false; if (r === "home") help = null; if (r !== "learn") practice = null; route = r; render(); if (r === "home") loadAccount(); }
+  function go(r) { botOpen = false; if (r === "home") help = null; if (r !== "learn") practice = null; if (r === "accessibility" && route !== "accessibility") accessibilityDraft = { size: S.size, lang: S.lang, autoRead: S.autoRead, simpleView: !!S.simpleView, guidance: S.guidance || "standard" }; if (r !== "accessibility") { accessibilityDraft = null; accessibilityResetPrompt = false; } route = r; render(); if (r === "home") loadAccount(); }
 
   let shownRoute = null;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   function render() {
     document.documentElement.lang = S.lang;
     document.documentElement.dataset.size = S.size;
+    document.documentElement.toggleAttribute("data-simple", !!S.simpleView || (!!account.user && account.user.support_level === "simple"));
     applyView();
     const screen = $("#screen");
     const moved = route !== shownRoute;
     const top = screen.scrollTop;
     shownRoute = route;
-    const views = { onboarding: viewOnboarding, home: viewHome, people: viewPeople, chat: viewChat, learn: viewLearn, me: viewMe, alert: viewAlert };
+    const views = { onboarding: viewOnboarding, home: viewHome, people: viewPeople, chat: viewChat, learn: viewLearn, me: viewMe, accessibility: viewAccessibility, alert: viewAlert };
     const auto = (views[route] || viewHome)(screen);
     screen.classList.toggle("full", ["onboarding", "alert", "chat"].includes(route));
     renderTabs();
@@ -228,7 +232,7 @@
     const hidden = route === "onboarding" || route === "alert";
     bar.classList.toggle("hidden", hidden);
     if (hidden) return;
-    const tabs = [["home", "home"], ["people", "users"], ["chat", "chat"], ["learn", "learn"], ["me", "me"]];
+    const tabs = [["home", "home"], ["people", "users"], ["chat", "chat"], ["learn", "learn"], ["me", "me"], ["accessibility", "globe"]];
     bar.innerHTML = tabs.map(([r, ic]) =>
       `<button class="tab" data-go="${r}" ${route === r ? 'aria-current="page"' : ""}>${icon(ic)}<span>${esc(t("nav_" + r))}</span></button>`).join("");
   }
@@ -269,11 +273,12 @@
       <div class="rule"><span aria-hidden="true">✋</span><b>${esc(t("rule"))}</b>${sayBtn(t("rule"))}</div>
 
       <div class="card check-card" id="checkCard">
-        <div class="title-row"><h2 style="font-size:1.2em;flex:1">${icon("search")} ${esc(t("checkTitle"))}</h2>${sayBtn(t("checkTitle") + ". " + t("sub_" + checkTab))}</div>
+        <div class="title-row"><h2 style="font-size:1.2em;flex:1">${icon("search")} Pause &amp; Check</h2>${sayBtn(t("checkTitle") + ". " + t("sub_" + checkTab))}</div>
         <div class="seg cols-3" style="margin:8px 0">
           ${["number", "message", "link"].map((k) => `<button data-checktab="${k}" aria-pressed="${checkTab === k}">${esc(t("tab_" + k))}</button>`).join("")}
         </div>
         <p class="sub" style="margin-bottom:12px">${esc(t("sub_" + checkTab))}</p>
+        <div class="check-privacy card" id="checkPrivacy" ${checkPrivacyAcknowledged ? "hidden" : ""}><b>Privacy first</b><p>We check only this on your device. Nothing is opened, called or shared automatically.</p><button class="btn ghost" id="privacyOk" type="button">OK, I understand</button></div>
         <form id="checkForm" class="stack">
           <label class="field"><span class="sr">${esc(t("tab_" + checkTab))}</span>
             ${checkTab === "message" ? `<textarea id="checkNum" rows="3" maxlength="2000" autocomplete="off"></textarea>`
@@ -304,6 +309,8 @@
             <span class="ph">${icon("phone")}</span>
           </button>`).join("")}
       </div>`;
+    const privacyOk = $("#privacyOk", el);
+    if (privacyOk) privacyOk.addEventListener("click", () => { checkPrivacyAcknowledged = true; $("#checkPrivacy", el).hidden = true; });
     setupHold($("#sos", el));
     $("#checkForm", el).addEventListener("submit", (e) => { e.preventDefault(); runCheck($("#checkNum").value); });
     $("#tapHelp", el).addEventListener("click", () => startHelp("call"));
@@ -314,6 +321,7 @@
   const LIGHT = { green: "✅", amber: "⏸️", red: "🛑" };
   function runCheck(value) {
     const out = $("#checkResult");
+    if (!checkPrivacyAcknowledged) { toast("Please tap OK on the privacy note before checking."); return; }
     const r = checkTab === "number" ? Risk.number(value, S.contacts) : Risk[checkTab](value);
     if (!r) { out.innerHTML = `<p class="flash error" role="status">⚠️ ${esc(t("invalid"))}</p>`; return; }
     showResult(r, checkTab, true);
@@ -333,6 +341,7 @@
       ${signs ? `<div class="signs"><b>${esc(t("signsFound"))}</b><ul>${signs}</ul></div>` : ""}
       ${kind === "number" && !S.contacts.length && r.risk !== "green" ? `<p class="note">👥 ${esc(t("noContacts"))} <button class="link-btn" data-go="people">${esc(t("addPerson"))}</button></p>` : ""}
       <p class="sub" style="margin:8px 0">📱 ${esc(t("onDevice"))}</p>
+      ${S.guidance === "extra" ? `<p class="note">Take your time. You can hang up, contact the organisation using an official number, or ask someone you trust.</p>` : ""}
       <div class="stack">
         ${r.risk === "green" ? "" : `<button class="btn" id="askHelp">${icon("users")} ${esc(t("askHelp"))}</button>`}
         <button class="btn ghost" id="checklist">❓ ${esc(t("checklist"))}</button>
@@ -368,15 +377,17 @@
 
   // Safety checklist: one yes/no question at a time. A "yes" stops straight away.
   function checklist(category, n = 1, raise) {
-    const end = n === 0 || n > 3;
+    const checklistLimit = S.simpleView ? 2 : 3;
+    const end = n === 0 || n > checklistLimit;
     const text = n === 0 ? t("cl_red") : end ? t("cl_amber") : t("cl" + n);
-    openSheet(`<div class="title-row"><h2 style="flex:1">${end ? (n === 0 ? "🛑" : "⏸️") : n + " / 3"} ${esc(text)}</h2>${sayBtn(text)}</div>
+    openSheet(`<div class="title-row"><h2 style="flex:1">${end ? (n === 0 ? "🛑" : "⏸️") : n + " / " + checklistLimit} ${esc(text)}</h2>${sayBtn(text)}</div>
       <div class="stack" style="margin-top:14px">${end
         ? `<button class="btn" id="clHelp">${esc(t("askHelp"))}</button><button class="btn ghost" data-close>${esc(t("done"))}</button>`
-        : `<button class="btn ghost" id="clYes">${esc(t("yes"))}</button><button class="btn ghost" id="clNo">${esc(t("no"))}</button>`}</div>`, (sheet) => {
+        : `<button class="btn ghost" id="clYes">${esc(t("yes"))}</button><button class="btn ghost" id="clNo">${esc(t("no"))}</button><button class="btn ghost" id="clUnsure">I am not sure</button>`}</div>`, (sheet) => {
       if (end) return $("#clHelp", sheet).addEventListener("click", () => { closeSheet(); startHelp(category); });
       $("#clYes", sheet).addEventListener("click", () => { raise && raise(); checklist(category, 0, raise); });
       $("#clNo", sheet).addEventListener("click", () => checklist(category, n + 1, raise));
+      $("#clUnsure", sheet).addEventListener("click", () => { closeSheet(); startHelp(category); });
     });
   }
 
@@ -883,6 +894,7 @@
   function viewMe(el) {
     el.innerHTML = `
       <div class="title-row"><h1>${esc(t("me_title"))}</h1>${sayBtn(t("me_title"))}</div>
+      <button class="btn" data-go="accessibility" type="button" style="margin:12px 0">♿ Accessibility &amp; Support →</button>
       <div class="stack" style="margin-top:16px">
         <div class="card">
           <label class="field">${esc(t("yourName"))}<input id="nameIn" value="${esc(S.name)}" autocomplete="given-name" /></label>
@@ -916,6 +928,70 @@
     $("#autoRead", el).addEventListener("click", () => { S.autoRead = !S.autoRead; save(); render(); });
     $("#tutorial", el).addEventListener("click", () => { obStep = 1; go("onboarding"); });
     return t("me_title");
+  }
+
+
+  // UC-01 — Personalised Safety & Accessibility Settings.
+  // Changes remain in a draft until the user chooses Save Settings.
+  function viewAccessibility(el) {
+    if (!accessibilityDraft) {
+      accessibilityDraft = { size: S.size, lang: S.lang, autoRead: S.autoRead, simpleView: !!S.simpleView, guidance: S.guidance || "standard" };
+    }
+    const a = accessibilityDraft;
+    const select = (label, attribute, value, selected) => `<button type="button" ${attribute}="${esc(String(value))}" aria-pressed="${!!selected}">${esc(label)}</button>`;
+    const previewScale = [0, 1, 1.15, 1.3][+a.size] || 1;
+    const previewLabel = a.guidance === "extra"
+      ? "Stop. This may be a scam. Do not send money. Hang up and contact the real organisation or a safe person."
+      : "Stop. This may be a scam. Ask a safe person.";
+    const resetBlock = accessibilityResetPrompt
+      ? `<div class="card stack" role="alertdialog" aria-label="Reset settings confirmation">
+          <h2>Reset to Default?</h2><p>Your saved accessibility choices will be replaced. Nothing changes until you confirm.</p>
+          <button class="btn" type="button" data-a11y-action="reset-yes">Yes, reset</button>
+          <button class="btn ghost" type="button" data-a11y-action="reset-no">No, keep settings</button>
+        </div>`
+      : "";
+    el.innerHTML = `
+      <div class="title-row"><h1>Accessibility &amp; Support</h1>${sayBtn("Accessibility and support settings")}</div>
+      <p class="sub">Choose what works for you. Preview changes, then save. Settings stay on this device and are never sent to supporters.</p>
+      <div class="stack">
+        <div class="card"><h2>Text size</h2><p class="sub">Make words easier to read.</p>
+          <div class="seg cols-3">
+            ${select("Small", "data-a11y-size", 1, +a.size === 1)}
+            ${select("Medium", "data-a11y-size", 2, +a.size === 2)}
+            ${select("Large", "data-a11y-size", 3, +a.size === 3)}
+          </div></div>
+        <div class="card"><h2>Simple View</h2><p class="sub">Shorter instructions, bigger buttons and fewer choices. Essential warnings stay visible.</p>
+          <div class="seg cols-2">
+            ${select("Off", "data-a11y-simple", false, !a.simpleView)}
+            ${select("On", "data-a11y-simple", true, !!a.simpleView)}
+          </div></div>
+        <div class="card"><h2>Read-aloud assistance</h2><p class="sub">Listen to instructions and warnings. Use headphones in public.</p>
+          <div class="seg cols-2">
+            ${select("Off", "data-a11y-read", false, !a.autoRead)}
+            ${select("On", "data-a11y-read", true, !!a.autoRead)}
+          </div></div>
+        <div class="card"><h2>Preferred language</h2>
+          <div class="seg cols-2">
+            ${Object.entries(LANGS).map(([code, info]) => select(info.label, "data-a11y-lang", code, a.lang === code)).join("")}
+          </div></div>
+        <div class="card"><h2>Guidance level</h2><p class="sub">Choose how much help appears on screen.</p>
+          <div class="seg cols-2">
+            ${select("Standard", "data-a11y-guidance", "standard", a.guidance === "standard")}
+            ${select("Extra Guidance", "data-a11y-guidance", "extra", a.guidance === "extra")}
+          </div></div>
+        <div class="card"><h2>Preview your settings</h2>
+          <div class="a11y-preview ${a.simpleView ? "a11y-simple" : ""}" style="font-size:${previewScale}em">
+            <b>Example warning</b><p>${esc(previewLabel)}</p>
+            ${a.simpleView ? '<span class="chip">Simple View on</span>' : ""}
+          </div>
+          <p class="sub">Preview only. Nothing is changed until you save.</p>
+        </div>
+        ${resetBlock}
+        <button class="btn" type="button" data-a11y-action="save">Save Settings</button>
+        <button class="btn ghost" type="button" data-a11y-action="reset">Reset to Default</button>
+        <button class="btn ghost" type="button" data-a11y-action="cancel">Cancel (keep saved settings)</button>
+      </div>`;
+    return null;
   }
 
   // ---------- First-run guide ----------
@@ -983,6 +1059,33 @@
     const el = e.target.closest("button, [data-go]");
     if (!el) return;
     const d = el.dataset;
+
+    if (d.a11ySize) { accessibilityDraft.size = Number(d.a11ySize); return render(); }
+    if (d.a11ySimple) { accessibilityDraft.simpleView = d.a11ySimple === "true"; return render(); }
+    if (d.a11yRead) { accessibilityDraft.autoRead = d.a11yRead === "true"; return render(); }
+    if (d.a11yLang) { accessibilityDraft.lang = d.a11yLang; return render(); }
+    if (d.a11yGuidance) { accessibilityDraft.guidance = d.a11yGuidance; return render(); }
+    if (d.a11yAction === "save") {
+      if (!accessibilityDraft) return;
+      Object.assign(S, accessibilityDraft);
+      save();
+      accessibilityResetPrompt = false;
+      go("accessibility");
+      toast("Your settings have been saved.");
+      return;
+    }
+    if (d.a11yAction === "reset") { accessibilityResetPrompt = true; return render(); }
+    if (d.a11yAction === "reset-no") { accessibilityResetPrompt = false; return render(); }
+    if (d.a11yAction === "reset-yes") {
+      Object.assign(S, { size: 1, lang: "en", autoRead: false, simpleView: false, guidance: "standard" });
+      save();
+      accessibilityDraft = null;
+      accessibilityResetPrompt = false;
+      go("accessibility");
+      toast("Default settings restored.");
+      return;
+    }
+    if (d.a11yAction === "cancel") { go("me"); return; }
     if (d.say != null) return speak(d.say, el);
     if (d.viewSet) { S.view = d.viewSet; save(); viewSwitch(); return render(); }
     if ("close" in d && el.closest(".sheet")) { closeSheet(); if (d.hear) speak(d.hear); return; }
