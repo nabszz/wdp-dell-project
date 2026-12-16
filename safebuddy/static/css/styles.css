@@ -80,7 +80,7 @@ svg.i { width: 1.3em; height: 1.3em; stroke: currentColor; fill: none; stroke-wi
 
 /* ---------- Tab bar ---------- */
 #tabbar {
-  display: grid; grid-template-columns: repeat(6, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   margin: 0 calc(12px + env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
   padding: 8px;
   background: #fff; border-radius: 26px;
