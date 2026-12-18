@@ -1,16 +1,29 @@
-# SafeBuddy — Current Desktop Wireframe (16 December 2026)
+# SafeBuddy — Current Desktop Wireframe (created 16 December; peer-review update 18 December 2026)
 
 This is the **current 42-screen, desktop-first, low-fidelity SafeBuddy wireframe**, organised by individual project use cases. It is separate from the older 150-state and 33-screen prototype packages in the parent folder; those earlier packages have been preserved.
 
 ## Open the current deliverables
 
-- **Editable Figma wireframe and clickable prototype:** https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp
+- **Editable Figma wireframe and clickable prototype (current URL):** https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp?node-id=5-2
 - **Offline browser preview:** [Wireframe.html](Wireframe.html) — download and open locally. This is exported from the existing 42-screen Figma document, including text, controls, gray-box layouts, navigation and a **demonstration** of saved accessibility preferences.
 - **Every screen and Figma node:** [Screen_Index.csv](Screen_Index.csv).
 - **Section contact sheets:** [Previews](Previews/README.md).
 - **Prompts used to build, reorganise and test it:** [Prompts](Prompts/README.md).
 - **Verification checklist:** [QA_Checklist.md](QA_Checklist.md).
 - **Use-case navigation and ownership:** [Use_Case_Flows.md](Use_Case_Flows.md).
+
+## Peer-review update — 18 December 2026
+
+The latest peer feedback requested **an X inside profile picture circles and other image placeholders** so reviewers immediately recognise the screens as a low-fidelity wireframe.
+
+- Added **19 visible X marks** to avatar/photo/illustration placeholders (including safe-person profiles, Home profile, Cat Ranger, onboarding, website illustrations and practice-image placeholders).
+- Preserved the SOS button: it remains a functional circle labelled SOS, **not an image**.
+- Used **✓** for 2 success-state circles and **!** for 3 risk indicators rather than confusing success/warning UI with image placeholders.
+- Refreshed the [offline clickable wireframe](Wireframe.html), [visual previews](Previews/README.md) and [AI prompt log](Prompts/05_Peer_Review_Image_Placeholders.md).
+- Verified all **42 frames**, **7 sections** and 9 representative Figma navigation routes after the edits.
+- The Figma file was edited **in place**, so its file key is unchanged. The current direct URL is [here](https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp?node-id=5-2); older archival Figma links refer to historical versions, not this submission.
+
+See [18 December review change log](Review_Changes_2026-12-18.md).
 
 ## Current sections
 

@@ -41,3 +41,16 @@
 - [ ] Test Cancel and Reset confirmation.
 - [ ] Repeat with browser storage disabled, then on a phone layout.
 - [ ] Verify live hosting has the most recent GitHub source and restart/reload as needed.
+
+## Peer-review update — image and avatar placeholders (18 December 2026)
+
+- [x] Mark 19 decorative image/avatar/illustration placeholders with visible, centred **X** symbols.
+- [x] Keep the Home SOS control as an operational round button rather than marking it as an image.
+- [x] Distinguish state indicators: **✓** for help sent and quiz completed; **!** for three check-risk results.
+- [x] Inspect the public landing, How It Helps, Home, Safe People and Money Mule screens visually after editing.
+- [x] Preserve all **42** existing screens in **7** Figma sections.
+- [x] Re-check **9** cross-use-case Figma prototype routes (all passed).
+- [x] Sync the updated 24 markers into the repository HTML wireframe; JavaScript syntax verified.
+- [x] Refresh seven use-case contact sheets and two detailed placeholder examples.
+- [x] Update AI prompts, current Figma URL and GitHub review notes.
+- [ ] Re-test live hosting if the wireframe is later implemented as website UI. This revision does not change the production application’s avatar components.

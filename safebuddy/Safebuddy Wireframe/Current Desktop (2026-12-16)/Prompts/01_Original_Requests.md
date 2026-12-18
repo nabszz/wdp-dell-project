@@ -9,6 +9,7 @@ These are excerpts of the requests that led to the current revision, in order:
 5. **Figma organisation:** “hello can you also help me organise all the screens into individual use cases and put the accessability somewhere more better and aligned as it looks like it js got fit inside.”
 6. **Persistence and behaviour:** “okay thnk you van you also make sure that the saved settings reflect and the functions work?”
 7. **Repository handover:** “can you also push this onto the github under thenfolder safebuddy and make a new folder including the prompts and a folder named ‘Safebuddy Wireframe’”.
+8. **Peer-review revision (18 December 2026):** “maybe some profiles like the circle just put an x or if there's any images just put an x to show that its a wireframe”; and “make the necessary changes onto my wireframe and reflect this onto my github and change the necessary changes ssuch as the url to reflect the new URL and the ai prompts”.
 
 The implementation uses the existing `safebuddy/Safebuddy Wireframe` folder and adds this **current version** as a subfolder rather than overwriting older materials.
 

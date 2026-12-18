@@ -1,6 +1,6 @@
 # Figma section previews
 
-Grayscale contact sheets captured directly from the current Figma file on 16 December 2026. These images show the organisation of the screens by use case; they are *not* separate editable Figma files. Edit the linked frames in [the actual Figma design](https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp).
+Grayscale contact sheets captured directly from the current Figma file on 18 December 2026. These images show the organisation of the screens by use case; they are *not* separate editable Figma files. Edit the linked frames in [the actual Figma design](https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp?node-id=5-2).
 
 - ![Shared website](00-Shared-Website.png)
 - ![UC-01 Settings and accessibility](UC01-Scott-Accessibility.png)
@@ -16,3 +16,10 @@ Grayscale contact sheets captured directly from the current Figma file on 16 Dec
 - ![Saved-settings confirmation and preferences](Saved-Settings-Confirmation.png)
 
 These show the updated alignment of the five saved accessibility settings inside the Settings card.
+
+## 18 December — reviewer-requested X placeholders
+
+- ![Public website image placeholder with an X](Website-Image-Placeholder.png)
+- ![Safe People profile circles marked with X](Safe-People-Avatar-Placeholders.png)
+
+All seven contact sheets above were refreshed after inserting the X marks. The functional SOS circle intentionally remains unchanged; semantic ✓ and ! symbols indicate success or warning states, not missing photos.

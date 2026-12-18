@@ -1,10 +1,12 @@
 # SafeBuddy Wireframe — Current submission and archived revisions
 
-## Latest version — 16 December 2026
+## Latest version — reviewed 18 December 2026
 
 **[Open the Current 42-Screen Desktop Wireframe Package](Current%20Desktop%20%282026-12-16%29/README.md)**
 
-The current package includes the editable [Figma wireframe](https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp), an [offline clickable HTML prototype](Current%20Desktop%20%282026-12-16%29/Wireframe.html), [all 42 screen links](Current%20Desktop%20%282026-12-16%29/Screen_Index.csv), [use-case preview images](Current%20Desktop%20%282026-12-16%29/Previews/README.md), and the [design prompts](Current%20Desktop%20%282026-12-16%29/Prompts/README.md). UC-01 accessibility settings and the combined UC-03 Pause & Check journey are included.
+The current package includes the editable [Figma wireframe](https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp?node-id=5-2), an [offline clickable HTML prototype](Current%20Desktop%20%282026-12-16%29/Wireframe.html), [all 42 screen links](Current%20Desktop%20%282026-12-16%29/Screen_Index.csv), [use-case preview images](Current%20Desktop%20%282026-12-16%29/Previews/README.md), and the [design prompts](Current%20Desktop%20%282026-12-16%29/Prompts/README.md). UC-01 accessibility settings and the combined UC-03 Pause & Check journey are included.
+
+**18 December review:** Photo/avatar circles and illustration placeholders now use an X, and the seven use-case previews, offline HTML, and [AI prompt log](Current%20Desktop%20%282026-12-16%29/Prompts/05_Peer_Review_Image_Placeholders.md) reflect the change. The updated Figma remains at its existing file key; use the current direct link above rather than archived prototype links.
 
 **Archive note:** The historical information below describes a *different, older* 150-state/partially imported package (and its compact variation). It is deliberately preserved for reference, not the current 42-screen Figma submission.
 
