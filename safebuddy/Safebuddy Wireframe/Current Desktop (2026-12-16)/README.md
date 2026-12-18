@@ -6,6 +6,7 @@ This is the **current 42-screen, desktop-first, low-fidelity SafeBuddy wireframe
 
 - **Editable Figma wireframe and clickable prototype (current URL):** https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp?node-id=5-2
 - **Offline browser preview:** [Wireframe.html](Wireframe.html) — download and open locally. This is exported from the existing 42-screen Figma document, including text, controls, gray-box layouts, navigation and a **demonstration** of saved accessibility preferences.
+- **PDF of the wireframe (19 December 2026):** [SafeBuddy_Wireframe.pdf](SafeBuddy_Wireframe.pdf) — cover page with a linked contents list, then one page per screen (42 screens) captured from the current Figma prototype. Each page links back to its screen in Figma.
 - **Every screen and Figma node:** [Screen_Index.csv](Screen_Index.csv).
 - **Section contact sheets:** [Previews](Previews/README.md).
 - **Prompts used to build, reorganise and test it:** [Prompts](Prompts/README.md).
