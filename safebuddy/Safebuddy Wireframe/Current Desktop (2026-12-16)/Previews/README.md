@@ -1,6 +1,6 @@
 # Figma section previews
 
-Grayscale contact sheets captured directly from the current Figma file. Shared website, UC-01, UC-03 and saved-settings confirmation previews were refreshed on 19 December 2026; unaffected previews remain from 18 December. These images show the organisation of the screens by use case; they are *not* separate editable Figma files. Edit the linked frames in [the actual Figma design](https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp?node-id=5-2).
+Grayscale contact sheets captured directly from the current Figma file. On 19 December, Shared Website, UC-02, UC-03, UC-04, UC-05 and Shared Learning were refreshed after the 84-screen flow completion. Shared website, UC-01, UC-03 and saved-settings confirmation previews were refreshed on 19 December 2026; unaffected previews remain from 18 December. These images show the organisation of the screens by use case; they are *not* separate editable Figma files. Edit the linked frames in [the actual Figma design](https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp?node-id=5-2).
 
 - ![Shared website](00-Shared-Website.png)
 - ![UC-01 Settings and accessibility](UC01-Scott-Accessibility.png)
@@ -22,4 +22,4 @@ These show the updated alignment of the five saved accessibility settings inside
 - ![Public website image placeholder with an X](Website-Image-Placeholder.png)
 - ![Safe People profile circles marked with X](Safe-People-Avatar-Placeholders.png)
 
-All seven contact sheets were refreshed after inserting the X marks on 18 December. The three affected sections were refreshed again after 19 December layout QA. The functional SOS circle intentionally remains unchanged; semantic ✓ and ! symbols indicate success or warning states, not missing photos.
+All seven contact sheets were refreshed after inserting the X marks on 18 December. The three affected sections were refreshed again after 19 December layout QA; six section sheets were refreshed after the expanded flow review. The functional SOS circle intentionally remains unchanged; semantic ✓ and ! symbols indicate success or warning states, not missing photos.

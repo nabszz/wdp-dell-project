@@ -1,16 +1,18 @@
 # SafeBuddy Wireframe — Current submission and archived revisions
 
-## Latest version — layout QA updated 19 December 2026
+## Latest version — use-case flow completion and layout QA updated 19 December 2026
 
-**[Open the Current 42-Screen Desktop Wireframe Package](Current%20Desktop%20%282026-12-16%29/README.md)**
+**[Open the Current 84-Screen Desktop Wireframe Package](Current%20Desktop%20%282026-12-16%29/README.md)**
 
-The current package includes the editable [Figma wireframe](https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp?node-id=5-2), an [offline clickable HTML prototype](Current%20Desktop%20%282026-12-16%29/Wireframe.html), [all 42 screen links](Current%20Desktop%20%282026-12-16%29/Screen_Index.csv), [use-case preview images](Current%20Desktop%20%282026-12-16%29/Previews/README.md), and the [design prompts](Current%20Desktop%20%282026-12-16%29/Prompts/README.md). UC-01 accessibility settings and the combined UC-03 Pause & Check journey are included.
+The current package includes the editable [Figma wireframe](https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp?node-id=5-2), an [offline clickable HTML prototype](Current%20Desktop%20%282026-12-16%29/Wireframe.html), [all 84 screen links](Current%20Desktop%20%282026-12-16%29/Screen_Index.csv), [use-case preview images](Current%20Desktop%20%282026-12-16%29/Previews/README.md), and the [design prompts](Current%20Desktop%20%282026-12-16%29/Prompts/README.md). UC-01 accessibility settings and the combined UC-03 Pause & Check journey are included.
+
+**19 December use-case flow completion:** UC-04 (Nabila) and UC-05 (Yu Heng) expanded with branching guidance and example CRUD states, consent previews, corrected Home/sidebar navigation, and reassigned OTP/Practice Bank screens. The Figma file and offline HTML are now 84 screens. [Flow completion changes](Current%20Desktop%20%282026-12-16%29/Review_Changes_2026-12-19_Flow_Completion.md) · [AI prompt](Current%20Desktop%20%282026-12-16%29/Prompts/07_Use_Case_Flow_Completion.md).
 
 **19 December layout QA:** Eight overlap and spacing findings were corrected on nine existing screens in Figma and the current clickable HTML export. The three affected section previews and saved-settings confirmation were refreshed. [Layout QA changes](Current%20Desktop%20%282026-12-16%29/Review_Changes_2026-12-19.md) · [AI prompt](Current%20Desktop%20%282026-12-16%29/Prompts/06_Layout_QA_Corrections.md). The current Figma link is unchanged.
 
 **18 December review:** Photo/avatar circles and illustration placeholders now use an X, and the seven use-case previews, offline HTML, and [AI prompt log](Current%20Desktop%20%282026-12-16%29/Prompts/05_Peer_Review_Image_Placeholders.md) reflect the change. The updated Figma remains at its existing file key; use the current direct link above rather than archived prototype links.
 
-**Archive note:** The historical information below describes a *different, older* 150-state/partially imported package (and its compact variation). It is deliberately preserved for reference, not the current 42-screen Figma submission.
+**Archive note:** The historical information below describes a *different, older* 150-state/partially imported package (and its compact variation). It is deliberately preserved for reference, not the current 84-screen Figma submission.
 
 ---
 

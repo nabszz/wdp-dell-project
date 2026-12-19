@@ -1,16 +1,22 @@
-# SafeBuddy — Current Desktop Wireframe (created 16 December; layout QA update 19 December 2026)
+# SafeBuddy — Current Desktop Wireframe (created 16 December; layout and flow QA update 19 December 2026)
 
-This is the **current 42-screen, desktop-first, low-fidelity SafeBuddy wireframe**, organised by individual project use cases. It is separate from the older 150-state and 33-screen prototype packages in the parent folder; those earlier packages have been preserved.
+This is the **current 84-screen, desktop-first, low-fidelity SafeBuddy wireframe**, organised by individual project use cases. It is separate from the older 150-state and 33-screen prototype packages in the parent folder; those earlier packages have been preserved.
 
 ## Open the current deliverables
 
 - **Editable Figma wireframe and clickable prototype (current URL):** https://www.figma.com/design/CUVOLTRzUBU8coh6dVxUGp?node-id=5-2
-- **Offline browser preview:** [Wireframe.html](Wireframe.html) — download and open locally. This is exported from the existing 42-screen Figma document, including text, controls, gray-box layouts, navigation and a **demonstration** of saved accessibility preferences.
+- **Offline browser preview:** [Wireframe.html](Wireframe.html) — download and open locally. This is exported from the current 84-screen Figma document, including text, controls, gray-box layouts, navigation and a **demonstration** of saved accessibility preferences.
 - **Every screen and Figma node:** [Screen_Index.csv](Screen_Index.csv).
 - **Section contact sheets:** [Previews](Previews/README.md).
 - **Prompts used to build, reorganise and test it:** [Prompts](Prompts/README.md).
 - **Verification checklist:** [QA_Checklist.md](QA_Checklist.md).
 - **Use-case navigation and ownership:** [Use_Case_Flows.md](Use_Case_Flows.md).
+
+## Use-case flow completion — 19 December 2026
+
+Based on the supplied frame review and the current group use-case document, we expanded the Figma prototype from 42 to 84 frames without deleting earlier frame IDs. UC-04 Nabila now has 25 screens (including question progress, Simple View, refusal and recovery branches, consent, confirmation and CRUD states); UC-05 Yu Heng now has 16 (privacy, guided questions, example replies, masking, fallback, saving and chat history CRUD). UC-02 includes two Guard-to-support handoffs and a help-request preview. OTP Warning belongs to UC-03; Practice Bank belongs to Shared Learning. The accessible Home label is “Someone wants my bank account or money help”. Persistent sidebar controls were checked and repaired across the app. The low-fidelity grayscale layout remains unchanged in style.
+
+See [flow completion change log](Review_Changes_2026-12-19_Flow_Completion.md) and [AI prompt](Prompts/07_Use_Case_Flow_Completion.md). All saved records, chats, speech, copy, calls and help notifications in this prototype are simulated; a real implementation/deployment is outside this wireframe revision.
 
 ## Layout QA update — 19 December 2026
 
@@ -37,13 +43,13 @@ See [18 December review change log](Review_Changes_2026-12-18.md).
 | --- | ---: | --- |
 | Shared — Website, onboarding & Home | 10 | Public landing, account entry, first-time setup, home dashboard |
 | UC-01 — Settings & Accessibility | 10 | Scott: settings, preferences, preview, save, reset, profile |
-| UC-02 — Trusted Supporter & Help | 4 | Praga: safe people, add person, ask for help, confirmation |
-| UC-03 — Pause & Check | 11 | Kellie: numbers, messages, links, results, checklist, history; includes Scott's earlier caller-check path |
-| UC-04 — Money Mule | 3 | Nabila: money-mule warnings, OTP warnings, bank safety practice |
-| UC-05 — Cat Ranger | 1 | Yu Heng: guided scam-safety chat helper |
-| Shared — Learning & Quiz | 3 | Learning, practice questions, completed quiz |
+| UC-02 — Trusted Supporter & Help | 7 | Praga: safe people, add person, ask for help, consent previews, confirmation |
+| UC-03 — Pause & Check | 12 | Kellie: numbers, messages, links, results, checklist, history, OTP warning; includes Scott's earlier caller-check path |
+| UC-04 — Money Mule Guard | 25 | Nabila: questions, recommendation, refusal, recovery, Guard Records CRUD |
+| UC-05 — Cat Ranger | 16 | Yu Heng: privacy, guided chat, fallback, consent, chat history CRUD |
+| Shared — Learning & Quiz | 4 | Learning, practice bank, quiz, completed quiz |
 
-**Total: 42 frames, 7 Figma sections.**
+**Total: 84 frames, 7 Figma sections.**
 
 ## Settings behaviour
 

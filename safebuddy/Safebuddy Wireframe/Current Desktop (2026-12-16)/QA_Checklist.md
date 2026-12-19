@@ -67,3 +67,19 @@
 - [x] Synced 55 changed elements to current offline HTML; 42 screens, seven sections, element counts and link destinations unchanged; JavaScript syntax passed.
 - [x] Updated affected section contact sheets and saved confirmation image.
 - [ ] Full interactive presentation replay and live website deployment are outside this layout-only revision.
+
+
+## 19 December — use-case flow completion
+
+| Check | Result |
+|---|---|
+| Section ownership and existing frame IDs | 84 frames in 7 sections; 42 existing IDs retained; OTP moved to UC-03, Practice Bank to Shared Learning |
+| UC-04 paths and Guard Records | 25 frames: questions, short mode, risk/refusal/recovery, safe-person consent, sample CRUD |
+| UC-05 helper and history | 16 frames: privacy, guided replies, masking, fallback, safe exit and sample CRUD |
+| UC-02 consent | 3 additional preview frames |
+| Prototype link readback | 678 new button/label sources read back successfully; conditional and variable actions included |
+| Sidebar audit | 740 non-self rectangle/label controls across 75 app screens; 40 repaired; no remaining reported issues; 8 support selection/send controls routed to consent preview |
+| New frame bounds | All exported new/modified frame elements within 1440 × 1000; updated section contact sheets inspected |
+| GitHub HTML | 84 unique screen IDs; all static/conditional destinations resolve; JavaScript syntax parsed; settings local storage and sample guard/chat session state |
+
+The checks above validate Figma structure, configured interactions and export references. They are not a substitute for a full manual presentation click-through, device accessibility test, or a live production test. Read-aloud, copy, calls, notifications and example CRUD remain simulations.
