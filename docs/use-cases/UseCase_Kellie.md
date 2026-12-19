@@ -4,12 +4,6 @@ Author: Kellie | Project: WDP – Scam Protection App for MINDS (PWIDs)
 
 Scam attempts reach a PWID as a call, a message or a link, so one check covers all three. The PWID picks what to check, the app looks for warning signs on the phone, asks only the questions it still needs, and shows a Green, Amber or Red result with the safest next step.
 
-> **Combined scope (December 2026):** The earlier standalone **Check an Unknown Caller** journey has been incorporated into Kellie's **UC-03 Pause & Check**, specifically its **Number** path. It is **not a separate numbered use case**. Scott's independent **UC-01** is now **Personalised Safety & Accessibility Settings** (text size, Simple View, language, read-aloud and guidance level), which UC-03 uses when presenting its results and checklist.
-
-### Integration with Scott's previous caller-check journey
-
-The same **Check something** entry point now offers **Number / Message / Link** tabs. Number uses locally stored trusted contacts, detects an unknown caller and possible overseas prefix, displays a Green/Amber/Red explanation without claiming an unknown caller is safe, and asks short Yes/No or **I'm not sure** questions before showing next steps. The user can **Stop and close**, **Ask for help** (UC-02, only after confirmation), or **Save a masked check**. No number is dialled and no information is shared automatically. This consolidates the earlier caller-check function with Kellie's message/link checks without duplicating ownership or a separate screen flow.
-
 ## Use case details
 
 | Field | Details |
@@ -19,12 +13,6 @@ The same **Check something** entry point now offers **Number / Message / Link** 
 | Primary Actor | PWID (mild–moderate support needs, age 13–60+) |
 | Business Needs Addressed | BN1 – Protective friction at risky moments; BN2 – Simple, non-judgemental risk messages; BN4 – Privacy and agency; BN5 – Different independence and support levels |
 | Description | The PWID types or pastes a phone number, a message or a website address. For a number, the app compares it with the PWID’s safe people on the phone and spots overseas numbers pretending to be local. For a message or link, it looks for warning signs such as requests for money, OTPs or passwords, pressure, prizes and lookalike websites. It then asks a short yes/no checklist, shows a Green, Amber or Red result, and offers the safest next step. It never calls the number, opens the link or shares anything automatically. |
-
-### Preconditions
-
-1. The app is installed and the first-time walkthrough is completed.
-2. Language and support level are chosen (defaults are used if not set).
-3. For number checks: the PWID has added their safe people (typed in or picked from the phone’s contacts). They are stored on the phone only. If not, see E4.
 
 ### Triggers
 
@@ -81,10 +69,6 @@ The same **Check something** entry point now offers **Number / Message / Link** 
 - **E4 – No safe people added yet (Number):** the result also says “Your safe people are not added yet, so every number looks unknown.” with an [Add person] button.
 - **E5 – Note looks like private details (A8):** if the note contains an NRIC or a long number, the app refuses to save it: “Do not save your NRIC, bank number, password or OTP.”
 
-### Postconditions
-
-- **Success:** the PWID sees a colour, one plain reason and a safe next step. The number was not called and the link was not opened. The full text is discarded after the check. A masked record is saved only if the PWID tapped Save.
-- **Failure / cancel:** no result is shown and nothing is saved.
 
 ### Business and privacy rules
 
