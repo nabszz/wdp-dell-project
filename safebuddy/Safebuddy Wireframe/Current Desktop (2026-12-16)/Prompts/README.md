@@ -8,4 +8,6 @@ These files preserve the design requests and reusable prompts associated with th
 4. [04_Save_Reset_and_QA.md](04_Save_Reset_and_QA.md): acceptance criteria and functional checks.
 5. [05_Peer_Review_Image_Placeholders.md](05_Peer_Review_Image_Placeholders.md): peer review, AI implementation prompt and X-placeholder criteria (18 December 2026).
 
+6. [06_Layout_QA_Corrections.md](06_Layout_QA_Corrections.md): layout review fixes, spacing targets and verification (19 December 2026).
+
 The prompts describe a low-fidelity project prototype, not a deployed banking or scam-protection product.

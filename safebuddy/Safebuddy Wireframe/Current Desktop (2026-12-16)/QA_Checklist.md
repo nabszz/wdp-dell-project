@@ -54,3 +54,16 @@
 - [x] Refresh seven use-case contact sheets and two detailed placeholder examples.
 - [x] Update AI prompts, current Figma URL and GitHub review notes.
 - [ ] Re-test live hosting if the wireframe is later implemented as website UI. This revision does not change the production application’s avatar components.
+
+## Layout QA — 19 December 2026
+
+- [x] Check a Message: 20 px between Check and Back to Home; both fully visible.
+- [x] Sign In and Sign Up: forms below subtitles; six input hints inset 16 px and vertically centered.
+- [x] Language Setup: 16 px from subtitle to first language button.
+- [x] All three check results: 18 px below action row.
+- [x] Saved settings: 18 px clearance after Guidance.
+- [x] Draft summary: aligned with action column; 18 px from Cancel.
+- [x] Rendered and inspected all nine affected Figma screens; all 55 edited layers retained their original reaction data.
+- [x] Synced 55 changed elements to current offline HTML; 42 screens, seven sections, element counts and link destinations unchanged; JavaScript syntax passed.
+- [x] Updated affected section contact sheets and saved confirmation image.
+- [ ] Full interactive presentation replay and live website deployment are outside this layout-only revision.

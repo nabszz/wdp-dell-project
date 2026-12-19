@@ -1,4 +1,4 @@
-# SafeBuddy — Current Desktop Wireframe (created 16 December; peer-review update 18 December 2026)
+# SafeBuddy — Current Desktop Wireframe (created 16 December; layout QA update 19 December 2026)
 
 This is the **current 42-screen, desktop-first, low-fidelity SafeBuddy wireframe**, organised by individual project use cases. It is separate from the older 150-state and 33-screen prototype packages in the parent folder; those earlier packages have been preserved.
 
@@ -11,6 +11,12 @@ This is the **current 42-screen, desktop-first, low-fidelity SafeBuddy wireframe
 - **Prompts used to build, reorganise and test it:** [Prompts](Prompts/README.md).
 - **Verification checklist:** [QA_Checklist.md](QA_Checklist.md).
 - **Use-case navigation and ownership:** [Use_Case_Flows.md](Use_Case_Flows.md).
+
+## Layout QA update — 19 December 2026
+
+All eight layout findings from the review screenshots were corrected across nine existing Figma screens: Sign In, Sign Up, Language Setup, Check Message, Number/Message/Link Result, Accessibility Preview and Accessibility Saved. The revised low-fidelity layouts use consistent button clearance, inset input hints and aligned summary cards. The Figma file and navigation node IDs remain unchanged; the current HTML snapshot and affected contact sheets were refreshed.
+
+See [19 December layout QA change log](Review_Changes_2026-12-19.md) and [AI prompt](Prompts/06_Layout_QA_Corrections.md). The 18 December placeholder improvements remain intact.
 
 ## Peer-review update — 18 December 2026
 
